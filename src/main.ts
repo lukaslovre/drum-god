@@ -21,6 +21,7 @@ const engine = new Engine({
   swing: () => store.get().swing,
   volume: () => store.get().volume,
   fillEvery: () => store.get().fillEvery,
+  mix: () => store.get().mix,
 });
 
 const transport = createTransport(store, engine);
@@ -41,7 +42,12 @@ app.append(
     h(
       "header",
       { class: "top" },
-      h("div", { class: "brand" }, h("h1", { class: "logo" }, "Drum God"), transport.kitEl),
+      h(
+        "div",
+        { class: "brand" },
+        h("h1", { class: "logo" }, "Drum God"),
+        h("div", { class: "brand-row" }, transport.kitEl, transport.mixEl),
+      ),
       transport.el,
     ),
     views.el,

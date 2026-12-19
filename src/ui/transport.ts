@@ -13,6 +13,7 @@ export interface Transport {
   el: HTMLElement;
   /** Kit picker, placed under the logo. */
   kitEl: HTMLElement;
+  mixEl: HTMLElement;
   togglePlay(): void;
   random(): void;
 }
@@ -113,5 +114,18 @@ export function createTransport(store: Store, engine: Engine): Transport {
   store.subscribe(render);
   render();
 
-  return { el, kitEl: kit.el, togglePlay, random };
+  // The mix on/off, so the dry sounds can be compared with the mixed ones.
+  const mix = h("button", {
+    class: "toggle",
+    title: "Prostor, stereo i 808 koji se odmakne kicku",
+    onclick: () => store.setMix(!store.get().mix),
+  });
+  const renderMix = () => {
+    mix.setAttribute("aria-pressed", String(store.get().mix));
+    mix.replaceChildren(h("span", { class: "toggle-led", "aria-hidden": "true" }), "Miks");
+  };
+  store.subscribe(renderMix);
+  renderMix();
+
+  return { el, kitEl: kit.el, mixEl: mix, togglePlay, random };
 }

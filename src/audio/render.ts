@@ -3,6 +3,7 @@ import type { Pattern } from "../model/pattern";
 import { STEP_COUNT } from "../model/pattern";
 import { stepDuration, swingOffset, swungStepLength } from "../model/timing";
 import { createMasterBus } from "./bus";
+import { isKick, Mixer } from "./mix";
 import { SOUNDS } from "./sounds/index";
 import type { VoiceHandle } from "./sounds/types";
 
@@ -18,17 +19,12 @@ export function schedulePattern(
   bars = 1,
   startAt = 0,
   volume = 0.9,
+  mix = true,
 ): void {
   const master = createMasterBus(ctx);
   master.gain.value = volume ** 2; // same curve as the live engine
   const chokes = new Map<string, VoiceHandle>();
-  const outs = new Map<string, GainNode>();
-  for (const t of pattern.tracks) {
-    const g = ctx.createGain();
-    g.gain.value = t.volume;
-    g.connect(master);
-    outs.set(t.id, g);
-  }
+  const mixer = new Mixer(ctx, master, mix);
   const dur = stepDuration(bpm);
   for (let i = 0; i < bars * STEP_COUNT; i++) {
     const step = i % STEP_COUNT;
@@ -39,7 +35,8 @@ export function schedulePattern(
       for (const hit of stepHits(t, step, swungStepLength(step, bpm, swing))) {
         const at = time + hit.offset;
         if (sound.choke) chokes.get(sound.choke)?.stop(at);
-        const h = sound.play(ctx, outs.get(t.id)!, at, hit.velocity, hit.pitch);
+        if (isKick(sound.role)) mixer.kick(at);
+        const h = sound.play(ctx, mixer.out(t.id, sound.role, t.volume), at, hit.velocity, hit.pitch);
         if (sound.choke && h) chokes.set(sound.choke, h);
       }
     }

@@ -7,5 +7,7 @@ Not decided or scheduled; collected so nothing gets lost.
 - Generative view: knobs for density, chaos, syncopation and energy (`Knobs` in
   `src/model/generate.ts`) instead of drawing steps.
 - Boom Bap extras (`docs/boom-bap.md`): vinyl crackle bed, Dilla-style per-instrument timing.
-- Sound packs that mix synthesized recipes with sample files.
+- Real drum samples instead of (or next to) the synthesized ones: the user finds the synthesized
+  kits "toy-like". The repo is public, so samples must allow redistribution (CC0 is safest);
+  bought packs or FL Studio samples can't go in. Needs research first; keep a credits file.
 - 808 glides between notes.

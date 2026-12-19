@@ -16,6 +16,8 @@ export interface AppState {
   lead: string;
   /** Live notes land on the nearest 16th (see StepClock.snap). */
   snap: boolean;
+  /** Room, stereo and ducking (see audio/mix.ts). */
+  mix: boolean;
 }
 
 type Listener = (s: AppState) => void;
@@ -115,6 +117,10 @@ export class Store {
     this.update({ lead });
   }
 
+  setMix(mix: boolean): void {
+    this.update({ mix });
+  }
+
   setSnap(snap: boolean): void {
     this.update({ snap });
   }
@@ -165,6 +171,7 @@ export function defaultState(): AppState {
     volume: 0.9,
     lead: DEFAULT_KIT.leads[0]!.sound.id,
     snap: true,
+    mix: true,
     fillEvery: 4,
   };
 }
@@ -206,6 +213,7 @@ export function parseSavedState(raw: string): AppState | null {
       fillEvery: typeof s.fillEvery === "number" ? s.fillEvery : 4,
       lead: typeof s.lead === "string" && SOUNDS[s.lead] ? s.lead : kitById(kit).leads[0]!.sound.id,
       snap: typeof s.snap === "boolean" ? s.snap : true,
+      mix: typeof s.mix === "boolean" ? s.mix : true,
     };
   } catch {
     return null;

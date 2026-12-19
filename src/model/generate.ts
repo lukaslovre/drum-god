@@ -35,7 +35,7 @@ export interface Knobs {
 export const DEFAULT_KNOBS: Knobs = { density: 0.55, chaos: 0.5, syncopation: 0.3, energy: 0.55 };
 
 /** Share of beats built without any level map, only from role weights and the rules. */
-const WILD_CHANCE = 1 / 3;
+const WILD_CHANCE = 1 / 7;
 
 /** Syncopation pull per step: up on the "e" and "a", a little on the "&", down on the beats. */
 const SYNC = Array.from({ length: STEP_COUNT }, (_, i) => (i % 2 === 1 ? 0.15 : i % 4 === 2 ? 0.05 : -0.1));
@@ -226,7 +226,7 @@ function trackContent(
     case "perc":
       c.steps = limit(
         place(levels, rng, knobs, group).map((v, i) => (ctx.kick[i] || snareSteps.has(i) ? 0 : v)),
-        4,
+        3,
       );
       break;
   }
@@ -265,6 +265,14 @@ export function generateBeat(p: Pattern, rng: Rng, knobs: Knobs = DEFAULT_KNOBS)
     const g = groupOf(t.role);
     return ALWAYS.includes(g) || rng() < (style.playChance[g] ?? 0.4);
   });
+  // One percussion sound at a time: two at once is what makes a beat sound like a toy box.
+  const percs = p.tracks
+    .map((t, i) => (plays[i] && groupOf(t.role) === "perc" ? i : -1))
+    .filter((i) => i >= 0);
+  if (percs.length > 1) {
+    const keep = pick(rng, percs);
+    for (const i of percs) if (i !== keep) plays[i] = false;
+  }
   const contents: (TrackContent | null)[] = p.tracks.map(() => null);
   const ctx: Context = { kick: Array(STEP_COUNT).fill(false), hat: null };
   for (const group of ORDER) {

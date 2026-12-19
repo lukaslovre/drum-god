@@ -86,7 +86,7 @@ export const TRAP: Style = {
   },
   rollSlots: { 7: 0.9, 15: 0.9, 6: 0.55, 14: 0.55, 3: 0.4, 11: 0.4 },
   rolls: { max: 3, sizes: [2, 3, 4], stray: 0.08 },
-  playChance: { clap: 0.7, openhat: 0.6, perc: 0.55 },
+  playChance: { clap: 0.7, openhat: 0.6, perc: 0.3 },
   bassEndings: [
     [0, 0, 7],
     [0, 12, 10],
@@ -130,7 +130,7 @@ export const BOOM_BAP: Style = {
   },
   rollSlots: { 15: 0.3, 7: 0.15 },
   rolls: { max: 1, sizes: [2], stray: 0 },
-  playChance: { clap: 0.35, openhat: 0.5, perc: 0.45, shaker: 0.45 },
+  playChance: { clap: 0.35, openhat: 0.5, perc: 0.3, shaker: 0.35 },
   bassEndings: [
     [0, 10, 7],
     [0, 7, 5],

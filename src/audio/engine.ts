@@ -5,6 +5,7 @@ import { createRng } from "../model/rng";
 import { swungStepLength } from "../model/timing";
 import { createMasterBus } from "./bus";
 import { StepClock } from "./clock";
+import { isKick, Mixer } from "./mix";
 import { SOUNDS } from "./sounds/index";
 import type { VoiceHandle } from "./sounds/types";
 
@@ -16,6 +17,8 @@ export interface EngineSource {
   volume(): number;
   /** A fill plays every this many bars; 0 = never. */
   fillEvery(): number;
+  /** Room, stereo and ducking on (see mix.ts). */
+  mix(): boolean;
 }
 
 /** Where playback is, as heard: step, bar since play, and whether this bar is a fill. */
@@ -31,7 +34,7 @@ const STOPPED: Position = { step: -1, bar: 0, fill: false };
 export class Engine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
-  private trackGains = new Map<string, GainNode>();
+  private mixer: Mixer | null = null;
   private chokes = new Map<string, VoiceHandle>();
   private clock: StepClock;
   private timer: number | null = null;
@@ -53,21 +56,10 @@ export class Engine {
       const ctx = new AudioContext({ latencyHint: "interactive" });
       this.ctx = ctx;
       this.master = createMasterBus(ctx);
+      this.mixer = new Mixer(ctx, this.master);
     }
     if (this.ctx.state === "suspended") void this.ctx.resume();
     return this.ctx;
-  }
-
-  private trackOut(trackId: string, volume: number): GainNode {
-    const ctx = this.ensureContext();
-    let g = this.trackGains.get(trackId);
-    if (!g) {
-      g = ctx.createGain();
-      g.connect(this.master!);
-      this.trackGains.set(trackId, g);
-    }
-    g.gain.value = volume;
-    return g;
   }
 
   /** Play one sound right now (clicking a track name, or painting a step). */
@@ -107,7 +99,10 @@ export class Engine {
     const sound = SOUNDS[soundId];
     if (!sound || !this.ctx) return;
     if (sound.choke) this.chokes.get(sound.choke)?.stop(time);
-    const handle = sound.play(this.ctx, this.trackOut(trackId, volume), time, velocity, pitch);
+    const mixer = this.mixer!;
+    mixer.enabled = this.src.mix();
+    if (isKick(sound.role)) mixer.kick(time);
+    const handle = sound.play(this.ctx, mixer.out(trackId, sound.role, volume), time, velocity, pitch);
     if (sound.choke && handle) this.chokes.set(sound.choke, handle);
   }
 

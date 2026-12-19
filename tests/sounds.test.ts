@@ -71,7 +71,8 @@ describe("full mix", () => {
     });
     const renderTail = async (p: ReturnType<typeof only>) => {
       const ctx = offline(1);
-      schedulePattern(ctx, p, 120, 0, 1);
+      // Dry: the room's tail would hide the choke.
+      schedulePattern(ctx, p, 120, 0, 1, 0, 0.9, false);
       const d = await render(ctx);
       // window just after the closed hat (step 1 = 0.125s) has finished
       return stats(d, Math.floor(0.22 * SR), Math.floor(0.3 * SR)).rms;
@@ -79,6 +80,32 @@ describe("full mix", () => {
     const open = await renderTail(only({ "bb.openhat.a": [0] }));
     const choked = await renderTail(only({ "bb.openhat.a": [0], "bb.hat.a": [1] }));
     expect(choked).toBeLessThan(open * 0.3);
+  });
+
+  it("the mix gives the snare a room tail and dips the 808 under the kick", async () => {
+    const base = createKitPattern("trap");
+    const only = (ids: string[]) => ({
+      ...base,
+      tracks: base.tracks.map((t) => ({
+        ...t,
+        steps: t.steps.map((_, i) => (ids.includes(t.sound) && i === 0 ? 1 : 0)),
+      })),
+    });
+    const level = async (ids: string[], mix: boolean, from: number, to: number) => {
+      const ctx = offline(1.2);
+      schedulePattern(ctx, only(ids), 120, 0, 1, 0, 0.9, mix);
+      return stats(await render(ctx), Math.floor(from * SR), Math.floor(to * SR)).rms;
+    };
+    // 0.4-0.6 s: the snare itself is gone, only the room is left.
+    expect(await level(["trap.snare.a"], true, 0.4, 0.6)).toBeGreaterThan(
+      (await level(["trap.snare.a"], false, 0.4, 0.6)) * 3,
+    );
+    // The 808 right after a kick is quieter with the mix (ducked), then recovers.
+    const bassOnly = await level(["trap.808.a"], true, 0.01, 0.04);
+    const withKick =
+      (await level(["trap.808.a", "trap.kick.a"], true, 0.01, 0.04)) -
+      (await level(["trap.kick.a"], true, 0.01, 0.04));
+    expect(withKick).toBeLessThan(bassOnly);
   });
 });
 

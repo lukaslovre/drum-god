@@ -116,7 +116,7 @@ export function createKeys(store: Store, engine: Engine, menu: SoundMenu): { el:
   });
 
   const snap = h("button", {
-    class: "snap-button",
+    class: "toggle",
     title: "Note koje sviraš sjedaju točno na ritam",
     onclick: () => store.setSnap(!store.get().snap),
   });
@@ -133,7 +133,7 @@ export function createKeys(store: Store, engine: Engine, menu: SoundMenu): { el:
     const s = store.get();
     el.style.setProperty("--hue", String(SOUNDS[s.lead]?.hue ?? 50));
     snap.setAttribute("aria-pressed", String(s.snap));
-    snap.replaceChildren(h("span", { class: "snap-led", "aria-hidden": "true" }), "Na ritam");
+    snap.replaceChildren(h("span", { class: "toggle-led", "aria-hidden": "true" }), "Na ritam");
     // The sticker's label names the sound: rebuild it when the sound or kit changes.
     const key = `${s.pattern.kit}|${s.lead}`;
     if (key !== shown) {
