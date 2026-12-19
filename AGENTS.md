@@ -13,7 +13,7 @@ Product direction (decided with the user):
   half-time snare). Kits live in `src/audio/kits.ts`; sounds are synthesized recipes
   in `src/audio/sounds/`. Later: sound packs mixing recipes and sample files.
 - Each kit row offers sound variants (`slots` in `kits.ts`), plus same-kind sounds from
-  other kits; the user picks them in the "Zvukovi" panel next to the kit picker.
+  other kits; clicking a row's name sticker (Grid and Krug) opens them (`src/ui/sound-menu.ts`).
 - Pad gestures follow FL Studio: left click draws (click an active pad = cycle roll),
   right click erases, drag up/down = velocity (808: note).
 - Fills (`src/model/fill.ts`): every N bars the last beat plays a generated variation;

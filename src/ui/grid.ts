@@ -17,6 +17,7 @@ import { createRng } from "../model/rng";
 import { clamp } from "../model/timing";
 import type { Store } from "../state";
 import { h } from "./dom";
+import type { SoundMenu } from "./sound-menu";
 
 const VEL_MIN = 0.15;
 /** Pixels of vertical drag for the full velocity range. */
@@ -58,7 +59,11 @@ function scaleIndex(semitones: number): number {
  * so other views (circle, generator...) can sit next to it later.
  * Rows are rebuilt when the kit (the set of sounds) changes.
  */
-export function createGrid(store: Store, engine: Engine): { el: HTMLElement; frame(pos: Position): void } {
+export function createGrid(
+  store: Store,
+  engine: Engine,
+  menu: SoundMenu,
+): { el: HTMLElement; frame(pos: Position): void } {
   const leds: HTMLElement[] = [];
   const ledRow = h(
     "div",
@@ -139,18 +144,7 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
     mutes = [];
     tracks.forEach((track, ti) => {
       const sound = SOUNDS[track.sound]!;
-      const name = h(
-        "button",
-        {
-          class: "sticker",
-          title: `Preslušaj ${sound.name}`,
-          onpointerdown: () => {
-            const t = trackAt(ti);
-            engine.preview(t.sound, t.id, t.volume);
-          },
-        },
-        sound.name,
-      );
+      const name = menu.sticker(ti);
       const mute = h(
         "button",
         {

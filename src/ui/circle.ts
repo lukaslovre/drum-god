@@ -4,6 +4,7 @@ import { applyEuclid, type EuclidParams, matchesEuclid, paramsFor } from "../mod
 import { STEP_COUNT, setStep, VEL_NORMAL } from "../model/pattern";
 import type { Store } from "../state";
 import { h } from "./dom";
+import type { SoundMenu } from "./sound-menu";
 
 const SVG = "http://www.w3.org/2000/svg";
 const SIZE = 440;
@@ -29,7 +30,11 @@ const angle = (step: number) => (step / STEP_COUNT) * Math.PI * 2 - Math.PI / 2;
  * over how many steps, and how far rotated. Edits go to the same pattern as
  * the grid; clicking a dot toggles that step like in the grid.
  */
-export function createCircle(store: Store, engine: Engine): { el: HTMLElement; frame(pos: Position): void } {
+export function createCircle(
+  store: Store,
+  engine: Engine,
+  menu: SoundMenu,
+): { el: HTMLElement; frame(pos: Position): void } {
   const root = svg("svg", {
     viewBox: `0 0 ${SIZE} ${SIZE}`,
     class: "circle-svg",
@@ -137,7 +142,7 @@ export function createCircle(store: Store, engine: Engine): { el: HTMLElement; f
       const row = h(
         "div",
         { class: "euclid-row", style: `--hue:${sound.hue}` },
-        h("span", { class: "sticker" }, sound.name),
+        menu.sticker(ti),
         hits.el,
         length.el,
         rotate.el,

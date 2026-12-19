@@ -3,12 +3,12 @@ import { Store } from "./state";
 import { createCircle } from "./ui/circle";
 import { h } from "./ui/dom";
 import { createGrid } from "./ui/grid";
-import { createSoundsPanel } from "./ui/sounds-panel";
+import { createSoundMenu } from "./ui/sound-menu";
 import { createTransport } from "./ui/transport";
 import { createViews } from "./ui/views";
 import "@fontsource-variable/fredoka";
 import "./style.css";
-import "./ui/sounds-panel.css";
+import "./ui/views.css";
 import "./ui/circle.css";
 
 const store = new Store();
@@ -21,13 +21,13 @@ const engine = new Engine({
 });
 
 const transport = createTransport(store, engine);
-const grid = createGrid(store, engine);
-const circle = createCircle(store, engine);
+const menu = createSoundMenu(store, engine);
+const grid = createGrid(store, engine, menu);
+const circle = createCircle(store, engine, menu);
 const views = createViews([
   { id: "grid", name: "Grid", el: grid.el },
   { id: "circle", name: "Krug", el: circle.el },
 ]);
-const sounds = createSoundsPanel(store, engine, views.el);
 
 const app = document.getElementById("app")!;
 app.append(
@@ -37,16 +37,10 @@ app.append(
     h(
       "header",
       { class: "top" },
-      h(
-        "div",
-        { class: "brand" },
-        h("h1", { class: "logo" }, "Drum God"),
-        h("div", { class: "kit-row" }, transport.kitEl, sounds.button),
-      ),
+      h("div", { class: "brand" }, h("h1", { class: "logo" }, "Drum God"), transport.kitEl),
       transport.el,
     ),
     views.el,
-    sounds.el,
   ),
 );
 
