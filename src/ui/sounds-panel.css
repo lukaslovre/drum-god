@@ -25,7 +25,7 @@
 }
 .sound-row {
   display: grid;
-  grid-template-columns: 112px 1fr auto;
+  grid-template-columns: 112px 1fr;
   align-items: center;
   gap: 16px;
 }
@@ -49,15 +49,7 @@
 .grid[hidden] {
   display: none;
 }
-.unused-tag {
-  display: none;
-  color: rgb(255 255 255 / 0.75);
-  font-size: 14px;
-}
-.sound-row.unused > .sticker,
-.sound-row.unused > .variants {
+/* Row has no hits in the beat: only its name is dimmed. */
+.sound-row.unused > .sticker {
   opacity: 0.45;
-}
-.sound-row.unused > .unused-tag {
-  display: inline;
 }

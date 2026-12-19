@@ -71,7 +71,6 @@ export function createSoundsPanel(
           { class: "sound-row", style: `--hue:${first.hue}` },
           h("span", { class: "sticker" }, first.name),
           h("div", { class: "variants" }, ...buttons),
-          h("span", { class: "unused-tag" }, "nema udaraca"),
         );
       }),
     );
