@@ -170,7 +170,7 @@ function makeSnare(id: string, o: OptsSnare): SoundDef {
     ...base(id, "Snare", "snare", 45, o.decay + (o.room ? 0.4 : 0.15)),
     play(ctx, out, t, vel) {
       const input = dust(ctx, out, vel, o.dust);
-      const toneEnv = envGain(ctx, t, 0.3 * vel, 0.1);
+      const toneEnv = envGain(ctx, t, 0.24 * vel, 0.1);
       const a = osc(ctx, "triangle", o.tone, t, 0.15);
       const b = osc(ctx, "triangle", o.tone * 1.74, t, 0.15);
       a.frequency.exponentialRampToValueAtTime(o.tone * 0.84, t + 0.1);
@@ -184,7 +184,7 @@ function makeSnare(id: string, o: OptsSnare): SoundDef {
         noise(ctx, t, o.decay + 0.05),
         filter(ctx, "highpass", 1400),
         p,
-        envGain(ctx, t, 0.4 * vel, o.decay),
+        envGain(ctx, t, 0.28 * vel, o.decay),
         input,
       );
       if (o.room) {
