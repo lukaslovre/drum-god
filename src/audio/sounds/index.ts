@@ -1,0 +1,11 @@
+import { CLASSIC_SOUNDS } from "./classic";
+import { TRAP_VARIANTS } from "./trap";
+import type { SoundDef } from "./types";
+
+/** Every sound that exists (all kits, all lab variants), by id. Tests check all of them. */
+export const ALL_SOUNDS: SoundDef[] = [
+  ...CLASSIC_SOUNDS,
+  ...Object.values(TRAP_VARIANTS).flatMap((vs) => vs.map((v) => v.sound)),
+];
+
+export const SOUNDS: Record<string, SoundDef> = Object.fromEntries(ALL_SOUNDS.map((s) => [s.id, s]));

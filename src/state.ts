@@ -1,12 +1,15 @@
-import { SOUNDS } from "./audio/sounds/kit";
-import type { Pattern } from "./model/pattern";
-import { createDefaultPattern } from "./model/presets";
+import { DEFAULT_KIT, kitById } from "./audio/kits";
+import { SOUNDS } from "./audio/sounds/index";
+import { emptyNotes, emptyRolls, type Pattern, STEP_COUNT, type Track } from "./model/pattern";
+import { createKitPattern } from "./model/presets";
 import { BPM_MAX, BPM_MIN, clamp } from "./model/timing";
 
 export interface AppState {
   pattern: Pattern;
   bpm: number;
   swing: number;
+  /** Master volume 0..1. */
+  volume: number;
 }
 
 type Listener = (s: AppState) => void;
@@ -22,9 +25,13 @@ export class Store {
   private future: Pattern[] = [];
   private saveTimer: number | null = null;
 
+  /** With an `initial` state the store is a scratch copy: it neither loads nor saves. */
   constructor(initial?: AppState) {
+    this.persist = !initial;
     this.state = initial ?? loadState() ?? defaultState();
   }
+
+  private readonly persist: boolean;
 
   get(): AppState {
     return this.state;
@@ -94,6 +101,17 @@ export class Store {
     this.update({ swing: clamp(swing, 0, 1) });
   }
 
+  setVolume(volume: number): void {
+    this.update({ volume: clamp(volume, 0, 1) });
+  }
+
+  /** Switch kit: loads its sounds, starting groove, tempo and swing. Undo brings the old beat back. */
+  setKit(kitId: string): void {
+    const kit = kitById(kitId);
+    this.setPattern(() => createKitPattern(kit.id));
+    this.update({ bpm: kit.bpm, swing: kit.swing });
+  }
+
   private update(patch: Partial<AppState>): void {
     this.state = { ...this.state, ...patch };
     for (const l of this.listeners) l(this.state);
@@ -101,7 +119,7 @@ export class Store {
   }
 
   private scheduleSave(): void {
-    if (typeof localStorage === "undefined") return;
+    if (!this.persist || typeof localStorage === "undefined") return;
     if (this.saveTimer !== null) clearTimeout(this.saveTimer);
     this.saveTimer = window.setTimeout(() => {
       try {
@@ -114,24 +132,53 @@ export class Store {
 }
 
 export function defaultState(): AppState {
-  return { pattern: createDefaultPattern(), bpm: 96, swing: 0.15 };
+  return {
+    pattern: createKitPattern(DEFAULT_KIT.id),
+    bpm: DEFAULT_KIT.bpm,
+    swing: DEFAULT_KIT.swing,
+    volume: 0.9,
+  };
 }
 
-/** Load saved state, but only if it still matches the current kit; otherwise start fresh. */
-function loadState(): AppState | null {
+const isSteps = (a: unknown): a is number[] =>
+  Array.isArray(a) && a.length === STEP_COUNT && a.every((v) => typeof v === "number");
+
+/**
+ * Load saved state. Older saves (before kits, rolls and notes) are upgraded;
+ * anything unrecognisable starts fresh.
+ */
+export function parseSavedState(raw: string): AppState | null {
   try {
-    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
-    if (!raw) return null;
-    const s = JSON.parse(raw) as AppState;
-    const fresh = createDefaultPattern();
-    const ok =
-      typeof s.bpm === "number" &&
-      typeof s.swing === "number" &&
-      Array.isArray(s.pattern?.tracks) &&
-      s.pattern.tracks.length === fresh.tracks.length &&
-      s.pattern.tracks.every((t) => SOUNDS[t.sound] && Array.isArray(t.steps) && t.steps.length === 16);
-    return ok ? s : null;
+    const s = JSON.parse(raw) as Partial<AppState> & { pattern?: Partial<Pattern> };
+    const tracks = s.pattern?.tracks;
+    if (typeof s.bpm !== "number" || typeof s.swing !== "number" || !Array.isArray(tracks)) return null;
+    const upgraded: Track[] = [];
+    for (const t of tracks as Partial<Track>[]) {
+      if (!t.sound || !SOUNDS[t.sound] || !isSteps(t.steps)) return null;
+      upgraded.push({
+        id: t.id ?? t.sound,
+        sound: t.sound,
+        role: SOUNDS[t.sound]!.role,
+        steps: t.steps,
+        rolls: isSteps(t.rolls) ? t.rolls : emptyRolls(),
+        notes: isSteps(t.notes) ? t.notes : emptyNotes(),
+        muted: Boolean(t.muted),
+        volume: typeof t.volume === "number" ? t.volume : 0.9,
+      });
+    }
+    if (upgraded.length === 0) return null;
+    return {
+      pattern: { kit: s.pattern?.kit ?? "classic", tracks: upgraded },
+      bpm: s.bpm,
+      swing: s.swing,
+      volume: typeof s.volume === "number" ? s.volume : 0.9,
+    };
   } catch {
     return null;
   }
+}
+
+function loadState(): AppState | null {
+  const raw = typeof localStorage !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
+  return raw ? parseSavedState(raw) : null;
 }

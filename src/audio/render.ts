@@ -1,8 +1,9 @@
+import { stepHits } from "../model/hits";
 import type { Pattern } from "../model/pattern";
 import { STEP_COUNT } from "../model/pattern";
 import { stepDuration, swingOffset } from "../model/timing";
 import { createMasterBus } from "./bus";
-import { SOUNDS } from "./sounds/kit";
+import { SOUNDS } from "./sounds/index";
 import type { VoiceHandle } from "./sounds/types";
 
 /**
@@ -16,8 +17,10 @@ export function schedulePattern(
   swing: number,
   bars = 1,
   startAt = 0,
+  volume = 0.9,
 ): void {
   const master = createMasterBus(ctx);
+  master.gain.value = volume ** 2; // same curve as the live engine
   const chokes = new Map<string, VoiceHandle>();
   const outs = new Map<string, GainNode>();
   for (const t of pattern.tracks) {
@@ -31,12 +34,14 @@ export function schedulePattern(
     const step = i % STEP_COUNT;
     const time = startAt + i * dur + swingOffset(step, bpm, swing);
     for (const t of pattern.tracks) {
-      const vel = t.steps[step] ?? 0;
       const sound = SOUNDS[t.sound];
-      if (vel <= 0 || t.muted || !sound) continue;
-      if (sound.choke) chokes.get(sound.choke)?.stop(time);
-      const h = sound.play(ctx, outs.get(t.id)!, time, vel);
-      if (sound.choke && h) chokes.set(sound.choke, h);
+      if (!sound) continue;
+      for (const hit of stepHits(t, step, dur)) {
+        const at = time + hit.offset;
+        if (sound.choke) chokes.get(sound.choke)?.stop(at);
+        const h = sound.play(ctx, outs.get(t.id)!, at, hit.velocity, hit.pitch);
+        if (sound.choke && h) chokes.set(sound.choke, h);
+      }
     }
   }
 }

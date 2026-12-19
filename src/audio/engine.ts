@@ -1,13 +1,17 @@
+import { stepHits } from "../model/hits";
 import type { Pattern } from "../model/pattern";
+import { stepDuration } from "../model/timing";
 import { createMasterBus } from "./bus";
 import { StepClock } from "./clock";
-import { SOUNDS } from "./sounds/kit";
+import { SOUNDS } from "./sounds/index";
 import type { VoiceHandle } from "./sounds/types";
 
 export interface EngineSource {
   pattern(): Pattern;
   bpm(): number;
   swing(): number;
+  /** Master volume 0..1. */
+  volume(): number;
 }
 
 /** Plays a pattern through Web Audio. UI asks `currentStep()` each frame for the playhead. */
@@ -52,16 +56,33 @@ export class Engine {
   }
 
   /** Play one sound right now (clicking a track name, or painting a step). */
-  preview(soundId: string, trackId: string, volume: number, velocity = 0.8): void {
+  preview(soundId: string, trackId: string, volume: number, velocity = 0.8, pitch = 0): void {
     const ctx = this.ensureContext();
-    this.trigger(soundId, trackId, volume, ctx.currentTime + 0.005, velocity);
+    this.applyVolume();
+    this.trigger(soundId, trackId, volume, ctx.currentTime + 0.005, velocity, pitch);
   }
 
-  private trigger(soundId: string, trackId: string, volume: number, time: number, velocity: number): void {
+  private applyVolume(): void {
+    if (!this.ctx || !this.master) return;
+    // Squared so the knob feels even: half-way sounds about half as loud.
+    const target = this.src.volume() ** 2;
+    if (Math.abs(this.master.gain.value - target) > 0.001) {
+      this.master.gain.setTargetAtTime(target, this.ctx.currentTime, 0.02);
+    }
+  }
+
+  private trigger(
+    soundId: string,
+    trackId: string,
+    volume: number,
+    time: number,
+    velocity: number,
+    pitch: number,
+  ): void {
     const sound = SOUNDS[soundId];
     if (!sound || !this.ctx) return;
     if (sound.choke) this.chokes.get(sound.choke)?.stop(time);
-    const handle = sound.play(this.ctx, this.trackOut(trackId, volume), time, velocity);
+    const handle = sound.play(this.ctx, this.trackOut(trackId, volume), time, velocity, pitch);
     if (sound.choke && handle) this.chokes.set(sound.choke, handle);
   }
 
@@ -72,10 +93,13 @@ export class Engine {
     this.visualQueue = [];
     const tick = () => {
       const pattern = this.src.pattern();
+      const dur = stepDuration(this.src.bpm());
+      this.applyVolume();
       for (const { step, time } of this.clock.pump(ctx.currentTime)) {
         for (const t of pattern.tracks) {
-          const vel = t.steps[step] ?? 0;
-          if (vel > 0 && !t.muted) this.trigger(t.sound, t.id, t.volume, time, vel);
+          for (const hit of stepHits(t, step, dur)) {
+            this.trigger(t.sound, t.id, t.volume, time + hit.offset, hit.velocity, hit.pitch);
+          }
         }
         this.visualQueue.push({ step, time });
       }

@@ -10,10 +10,10 @@ import {
   VEL_ACCENT,
   VEL_NORMAL,
 } from "../src/model/pattern";
-import { createDefaultPattern } from "../src/model/presets";
+import { createKitPattern } from "../src/model/presets";
 import { createRng } from "../src/model/rng";
 
-const base = () => createDefaultPattern();
+const base = () => createKitPattern("classic");
 
 describe("pattern editing", () => {
   it("toggle turns a step on and back off", () => {

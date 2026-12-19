@@ -13,18 +13,44 @@ export const VEL_ACCENT = 1;
  * How an instrument "wants" to be placed. Drives random and mutate so the
  * result sounds like music instead of noise.
  */
-export type Role = "kick" | "snare" | "clap" | "hat" | "openhat" | "tom" | "perc" | "fx";
+export type Role =
+  | "kick"
+  | "snare"
+  | "clap"
+  | "hat"
+  | "openhat"
+  | "tom"
+  | "perc"
+  | "fx"
+  // Trap: half-time snare/clap on beat 3, busy hats, 808 that follows the kick.
+  | "bass808"
+  | "trapkick"
+  | "trapsnare"
+  | "trapclap"
+  | "traphat";
+
+/** How many quick hits one step can play (a "roll"): 1 = normal, 2 = 32nds, 3 = triplets, 4 = 64ths. */
+export const ROLL_CHOICES = [1, 2, 3, 4] as const;
+
+/** Semitones above the root a pitched sound (808) may play: minor pentatonic, so any choice fits. */
+export const SCALE = [0, 3, 5, 7, 10, 12, 15, 17, 19];
 
 export interface Track {
   id: string;
   sound: string;
   role: Role;
+  /** Velocity per step, 0 = off. */
   steps: number[];
+  /** Hits per step (see ROLL_CHOICES). */
+  rolls: number[];
+  /** Semitones per step, used by pitched sounds. */
+  notes: number[];
   muted: boolean;
   volume: number;
 }
 
 export interface Pattern {
+  kit: string;
   tracks: Track[];
 }
 
@@ -39,21 +65,59 @@ export const ROLE_WEIGHTS: Record<Role, number[]> = {
   tom: [0.0, 0.0, 0.0, 0.05, 0.0, 0.05, 0.08, 0.05, 0.0, 0.0, 0.05, 0.1, 0.02, 0.15, 0.25, 0.3],
   perc: [0.05, 0.1, 0.25, 0.1, 0.05, 0.15, 0.2, 0.1, 0.05, 0.1, 0.3, 0.15, 0.05, 0.1, 0.2, 0.15],
   fx: [0.1, 0.02, 0.02, 0.05, 0.02, 0.02, 0.08, 0.02, 0.05, 0.02, 0.05, 0.02, 0.02, 0.05, 0.05, 0.12],
+  bass808: [0.95, 0.02, 0.05, 0.2, 0.05, 0.05, 0.4, 0.15, 0.08, 0.05, 0.45, 0.15, 0.05, 0.12, 0.35, 0.15],
+  trapkick: [0.95, 0.02, 0.05, 0.15, 0.02, 0.05, 0.3, 0.1, 0.02, 0.05, 0.4, 0.1, 0.02, 0.1, 0.25, 0.1],
+  trapsnare: [0, 0, 0, 0, 0, 0, 0, 0, 0.98, 0, 0, 0, 0, 0, 0.05, 0.12],
+  trapclap: [0, 0, 0, 0, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, 0.05],
+  traphat: [0.95, 0.4, 0.95, 0.4, 0.95, 0.4, 0.95, 0.5, 0.95, 0.4, 0.95, 0.4, 0.95, 0.5, 0.95, 0.6],
 };
+
+/** Chance that a hit gets a roll when generated, per role. */
+const ROLL_CHANCE: Partial<Record<Role, number>> = { traphat: 0.18, hat: 0.05, trapsnare: 0.0, perc: 0.08 };
+
+export function pitchedRole(role: Role): boolean {
+  return role === "bass808";
+}
 
 export function emptySteps(): number[] {
   return new Array<number>(STEP_COUNT).fill(VEL_OFF);
+}
+
+export function emptyRolls(): number[] {
+  return new Array<number>(STEP_COUNT).fill(1);
+}
+
+export function emptyNotes(): number[] {
+  return new Array<number>(STEP_COUNT).fill(0);
 }
 
 export function withTrack(p: Pattern, index: number, fn: (t: Track) => Track): Pattern {
   return { ...p, tracks: p.tracks.map((t, i) => (i === index ? fn(t) : t)) };
 }
 
+const replaceAt = (arr: number[], i: number, v: number) => arr.map((x, j) => (j === i ? v : x));
+
+/** Turning a step off also clears its roll, so it comes back as a plain hit. */
 export function setStep(p: Pattern, track: number, step: number, vel: number): Pattern {
   return withTrack(p, track, (t) => ({
     ...t,
-    steps: t.steps.map((v, i) => (i === step ? clamp(vel, 0, 1) : v)),
+    steps: replaceAt(t.steps, step, clamp(vel, 0, 1)),
+    rolls: vel > 0 ? t.rolls : replaceAt(t.rolls, step, 1),
   }));
+}
+
+export function setRoll(p: Pattern, track: number, step: number, roll: number): Pattern {
+  return withTrack(p, track, (t) => ({ ...t, rolls: replaceAt(t.rolls, step, roll) }));
+}
+
+/** Next roll value: 1 -> 2 -> 3 -> 4 -> 1. */
+export function nextRoll(roll: number): number {
+  const i = ROLL_CHOICES.indexOf(roll as (typeof ROLL_CHOICES)[number]);
+  return ROLL_CHOICES[(i + 1) % ROLL_CHOICES.length]!;
+}
+
+export function setNote(p: Pattern, track: number, step: number, note: number): Pattern {
+  return withTrack(p, track, (t) => ({ ...t, notes: replaceAt(t.notes, step, note) }));
 }
 
 export function toggleStep(p: Pattern, track: number, step: number): Pattern {
@@ -70,13 +134,24 @@ export function cycleVelocity(p: Pattern, track: number, step: number): Pattern 
 }
 
 export function clearPattern(p: Pattern): Pattern {
-  return { ...p, tracks: p.tracks.map((t) => ({ ...t, steps: emptySteps() })) };
+  return { ...p, tracks: p.tracks.map((t) => ({ ...t, ...emptyContent() })) };
+}
+
+export interface TrackContent {
+  steps: number[];
+  rolls: number[];
+  notes: number[];
+}
+
+export function emptyContent(): TrackContent {
+  return { steps: emptySteps(), rolls: emptyRolls(), notes: emptyNotes() };
 }
 
 function pickVelocity(rng: Rng, step: number, role: Role): number {
   const onBeat = step % 4 === 0;
   const r = rng();
-  if (role === "hat") return onBeat ? (r < 0.5 ? VEL_ACCENT : VEL_NORMAL) : r < 0.5 ? VEL_SOFT : VEL_NORMAL;
+  if (role === "hat" || role === "traphat")
+    return onBeat ? (r < 0.5 ? VEL_ACCENT : VEL_NORMAL) : r < 0.5 ? VEL_SOFT : VEL_NORMAL;
   if (onBeat) return r < 0.3 ? VEL_ACCENT : VEL_NORMAL;
   return r < 0.25 ? VEL_SOFT : VEL_NORMAL;
 }
@@ -88,19 +163,35 @@ export function randomSteps(role: Role, rng: Rng, density = 0.5): number[] {
   return weights.map((w, i) => (rng() < clamp(w * scale, 0, 0.98) ? pickVelocity(rng, i, role) : VEL_OFF));
 }
 
+/** A pitch for a pitched hit: mostly the root, sometimes another note of the scale. */
+function pickNote(rng: Rng): number {
+  const r = rng();
+  if (r < 0.55) return 0;
+  if (r < 0.7) return 12;
+  return SCALE[1 + Math.floor(rng() * 4)]!;
+}
+
+export function randomContent(role: Role, rng: Rng, density = 0.5): TrackContent {
+  const steps = randomSteps(role, rng, density);
+  const rollChance = ROLL_CHANCE[role] ?? 0;
+  const rolls = steps.map((v) => (v > 0 && rng() < rollChance ? 2 + Math.floor(rng() * 3) : 1));
+  const notes = pitchedRole(role) ? steps.map((v) => (v > 0 ? pickNote(rng) : 0)) : emptyNotes();
+  return { steps, rolls, notes };
+}
+
 export function randomizeTrack(p: Pattern, index: number, rng: Rng, density = 0.5): Pattern {
-  return withTrack(p, index, (t) => ({ ...t, steps: randomSteps(t.role, rng, density) }));
+  return withTrack(p, index, (t) => ({ ...t, ...randomContent(t.role, rng, density) }));
 }
 
 export function randomizePattern(p: Pattern, rng: Rng): Pattern {
   // Not every instrument plays in every groove: leaving some out keeps it musical.
   const density = 0.25 + rng() * 0.6;
-  const always: Role[] = ["kick", "snare", "hat"];
+  const always: Role[] = ["kick", "snare", "hat", "bass808", "trapsnare", "traphat"];
   return {
     ...p,
     tracks: p.tracks.map((t) => {
       const plays = always.includes(t.role) || rng() < 0.5;
-      return { ...t, steps: plays ? randomSteps(t.role, rng, density) : emptySteps() };
+      return { ...t, ...(plays ? randomContent(t.role, rng, density) : emptyContent()) };
     }),
   };
 }
@@ -125,6 +216,7 @@ export function mutatePattern(p: Pattern, rng: Rng, amount = 0.5): Pattern {
       const accept = on ? rng() > w : rng() < w + 0.05;
       if (!accept) continue;
       out = setStep(out, ti, s, on ? VEL_OFF : pickVelocity(rng, s, track.role));
+      if (!on && pitchedRole(track.role)) out = setNote(out, ti, s, pickNote(rng));
       break;
     }
   }

@@ -11,6 +11,7 @@ const engine = new Engine({
   pattern: () => store.get().pattern,
   bpm: () => store.get().bpm,
   swing: () => store.get().swing,
+  volume: () => store.get().volume,
 });
 
 const transport = createTransport(store, engine);
@@ -21,7 +22,12 @@ app.append(
   h(
     "div",
     { class: "device" },
-    h("header", { class: "top" }, h("h1", { class: "logo" }, "Drum God"), transport.el),
+    h(
+      "header",
+      { class: "top" },
+      h("div", { class: "brand" }, h("h1", { class: "logo" }, "Drum God"), transport.kitEl),
+      transport.el,
+    ),
     grid.el,
   ),
 );

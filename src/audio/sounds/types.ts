@@ -10,6 +10,8 @@ export type VoiceFn = (
   out: AudioNode,
   time: number,
   velocity: number,
+  /** Semitones from the sound's root; only pitched sounds use it. */
+  pitch: number,
 ) => VoiceHandle | undefined;
 
 export interface SoundDef {
@@ -20,6 +22,8 @@ export interface SoundDef {
   hue: number;
   /** Sounds in the same choke group cut each other off. */
   choke?: string;
+  /** Responds to `pitch` (the 808): the grid edits its notes instead of velocity. */
+  pitched?: boolean;
   /** Rough length in seconds, used by tests to know how long to render. */
   length: number;
   play: VoiceFn;

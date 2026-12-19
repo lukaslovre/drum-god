@@ -9,8 +9,15 @@ Product direction (decided with the user):
 - Input style is still an experiment: grid exists; circle and "energy/density"
   generator views are planned so the user can compare. All views edit the same
   `Pattern`, so a view is just UI.
-- Sounds: synthesized recipes now (`src/audio/sounds/kit.ts`); later sound packs
-  that can mix recipes and sample files (user will ask "I want X sounds").
+- The user listens to trap/rap: Trap is the default kit (808 with notes, hat rolls,
+  half-time snare). Kits live in `src/audio/kits.ts`; sounds are synthesized recipes
+  in `src/audio/sounds/`. Later: sound packs mixing recipes and sample files.
+- `lab.html` is a temporary sound lab: the user picks variants by ear and pastes the
+  result; put the picks into the trap kit in `kits.ts`.
+- Pad gestures follow FL Studio: left click draws (click an active pad = cycle roll),
+  right click erases, drag up/down = velocity (808: note).
+- Next ideas, in order: fills against repetition, then other input views
+  (circle/euclidean, generative knobs, live playing), one at a time.
 
 ## Commands
 - `npm run dev` – dev server on http://localhost:5199 (`.claude/launch.json`: "drum-god")

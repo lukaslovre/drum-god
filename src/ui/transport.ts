@@ -1,13 +1,17 @@
 import type { Engine } from "../audio/engine";
+import { KITS } from "../audio/kits";
 import { clearPattern, mutatePattern, randomizePattern } from "../model/pattern";
 import { createRng } from "../model/rng";
 import { BPM_MAX, BPM_MIN } from "../model/timing";
 import { defaultState, type Store } from "../state";
 import { h } from "./dom";
+import { createDropdown } from "./dropdown";
 import { createKnob } from "./knob";
 
 export interface Transport {
   el: HTMLElement;
+  /** Kit picker, placed under the logo. */
+  kitEl: HTMLElement;
   togglePlay(): void;
   random(): void;
   mutate(): void;
@@ -32,7 +36,7 @@ export function createTransport(store: Store, engine: Engine): Transport {
     reset: defaults.bpm,
     perPixel: 0.6,
     step: 1,
-    format: (v) => `${v} BPM`,
+    format: (v) => String(v),
     get: () => store.get().bpm,
     set: (v) => store.setBpm(v),
   });
@@ -46,6 +50,25 @@ export function createTransport(store: Store, engine: Engine): Transport {
     format: (v) => `${Math.round(v * 100)}%`,
     get: () => store.get().swing,
     set: (v) => store.setSwing(v),
+  });
+
+  const volume = createKnob({
+    label: "Glasnoća",
+    min: 0,
+    max: 1,
+    reset: defaults.volume,
+    perPixel: 0.006,
+    step: 0.05,
+    format: (v) => `${Math.round(v * 100)}%`,
+    get: () => store.get().volume,
+    set: (v) => store.setVolume(v),
+  });
+
+  const kit = createDropdown({
+    label: "Kit",
+    options: KITS.map((k) => ({ id: k.id, name: k.name })),
+    get: () => store.get().pattern.kit,
+    set: (id) => store.setKit(id),
   });
 
   const random = () => store.setPattern((p) => randomizePattern(p, createRng()));
@@ -63,7 +86,7 @@ export function createTransport(store: Store, engine: Engine): Transport {
     "div",
     { class: "transport" },
     play,
-    h("div", { class: "knobs" }, tempo.el, swing.el),
+    h("div", { class: "knobs" }, tempo.el, swing.el, volume.el),
     h(
       "div",
       { class: "keys" },
@@ -77,11 +100,13 @@ export function createTransport(store: Store, engine: Engine): Transport {
   const render = () => {
     tempo.render();
     swing.render();
+    volume.render();
+    kit.render();
     undo.disabled = !store.canUndo();
     redo.disabled = !store.canRedo();
   };
   store.subscribe(render);
   render();
 
-  return { el, togglePlay, random, mutate };
+  return { el, kitEl: kit.el, togglePlay, random, mutate };
 }

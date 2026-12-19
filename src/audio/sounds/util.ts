@@ -95,3 +95,14 @@ export function saturator(ctx: BaseAudioContext, amount: number): WaveShaperNode
 export function chain(...nodes: AudioNode[]): void {
   for (let i = 0; i < nodes.length - 1; i++) nodes[i]!.connect(nodes[i + 1]!);
 }
+
+/**
+ * Fade a gain to silence from `time`, keeping its current value up to that moment.
+ * (cancelScheduledValues alone would cancel the running ramp and jump back up.)
+ */
+export function fadeOut(g: GainNode, time: number, tau = 0.006): void {
+  const p = g.gain as AudioParam & { cancelAndHoldAtTime?: (t: number) => void };
+  if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(time);
+  else p.cancelScheduledValues(time);
+  p.setTargetAtTime(0, time, tau);
+}

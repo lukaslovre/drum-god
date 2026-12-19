@@ -1,5 +1,4 @@
 import { OfflineAudioContext } from "node-web-audio-api";
-import { createDefaultPattern } from "../src/model/presets";
 
 export const SR = 44100;
 
@@ -35,5 +34,3 @@ export function stats(d: Float32Array, from = 0, to = d.length): Stats {
   const n = Math.max(1, to - from);
   return { peak, rms: Math.sqrt(sum / n), nan, zcr: (zc / n) * SR };
 }
-
-export { createDefaultPattern };

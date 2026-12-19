@@ -1,10 +1,7 @@
 import type { SoundDef, VoiceHandle } from "./types";
-import { chain, envGain, filter, noise, osc, saturator } from "./util";
+import { chain, envGain, fadeOut, filter, noise, osc, saturator } from "./util";
 
-/**
- * The built-in kit. Every sound is a "recipe" synthesized live with Web Audio,
- * no sample files needed. Adding a sound = adding one entry here.
- */
+/** The "Klasik" kit: general electro drum sounds. Every sound is synthesized live, no sample files. */
 
 const kick: SoundDef = {
   id: "kick",
@@ -88,8 +85,7 @@ function metal(ctx: BaseAudioContext, out: AudioNode, t: number, vel: number, de
   chain(sum, bp, hp, env, out);
   return {
     stop(time) {
-      env.gain.cancelScheduledValues(time);
-      env.gain.setTargetAtTime(0, time, 0.008);
+      fadeOut(env, time, 0.008);
     },
   };
 }
@@ -163,6 +159,4 @@ const zap: SoundDef = {
   },
 };
 
-export const KIT: SoundDef[] = [kick, snare, clap, hat, openhat, tom, cowbell, zap];
-
-export const SOUNDS: Record<string, SoundDef> = Object.fromEntries(KIT.map((s) => [s.id, s]));
+export const CLASSIC_SOUNDS: SoundDef[] = [kick, snare, clap, hat, openhat, tom, cowbell, zap];
