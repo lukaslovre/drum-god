@@ -18,6 +18,8 @@ function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string,
   return el;
 }
 
+const hitCount = (steps: number[]) => steps.filter((v) => v > 0).length;
+
 /** Angle of a step: step 0 at the top, clockwise. */
 const angle = (step: number) => (step / STEP_COUNT) * Math.PI * 2 - Math.PI / 2;
 
@@ -52,7 +54,11 @@ export function createCircle(store: Store, engine: Engine): { el: HTMLElement; f
   const track = (ti: number) => store.get().pattern.tracks[ti]!;
 
   const change = (ti: number, key: keyof EuclidParams, delta: number) => {
-    const cur = paramsFor(track(ti));
+    const t0 = track(ti);
+    // A hand-made row starts from its real hit count, spread over the full bar.
+    const cur = matchesEuclid(t0)
+      ? paramsFor(t0)
+      : { hits: hitCount(t0.steps), length: STEP_COUNT, rotate: 0 };
     const next = { ...cur, [key]: cur[key] + delta };
     next.length = Math.max(1, Math.min(STEP_COUNT, next.length));
     next.hits = Math.max(0, Math.min(next.length, next.hits));
@@ -182,13 +188,13 @@ export function createCircle(store: Store, engine: Engine): { el: HTMLElement; f
       });
       const params = paramsFor(t);
       const ctl = ctlRows[ti]!;
-      ctl.values.hits.textContent = String(params.hits);
-      ctl.values.length.textContent = String(params.length);
-      ctl.values.rotate.textContent = String(params.rotate);
-      // Edited by hand in the grid since: the numbers no longer describe the row.
+      // Hand-made rows (grid edits, Novi beat, kit grooves) have a real hit count but no
+      // length or rotation: those show "–" until a button lays the row out evenly.
       const manual = !matchesEuclid(t);
-      ctl.row.classList.toggle("manual", manual);
-      ctl.row.title = manual ? "Red je mijenjan ručno. Promjena brojeva ga ponovno rasporedi." : "";
+      ctl.values.hits.textContent = String(manual ? hitCount(t.steps) : params.hits);
+      ctl.values.length.textContent = manual ? "–" : String(params.length);
+      ctl.values.rotate.textContent = manual ? "–" : String(params.rotate);
+      ctl.row.title = manual ? "Složeno ručno. Klik na − ili + ravnomjerno rasporedi udarce." : "";
       ctl.row.classList.toggle("muted", t.muted);
     });
   };

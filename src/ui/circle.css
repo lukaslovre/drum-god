@@ -114,8 +114,3 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-
-/* Row edited by hand in the grid: the numbers no longer describe it. */
-.euclid-row.manual .stepper-value {
-  opacity: 0.45;
-}
