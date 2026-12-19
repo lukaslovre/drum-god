@@ -3,6 +3,7 @@ import { Store } from "./state";
 import { createCircle } from "./ui/circle";
 import { h } from "./ui/dom";
 import { createGrid } from "./ui/grid";
+import { createKeys } from "./ui/keys";
 import { createSoundMenu } from "./ui/sound-menu";
 import { createTransport } from "./ui/transport";
 import { createViews } from "./ui/views";
@@ -24,6 +25,7 @@ const transport = createTransport(store, engine);
 const menu = createSoundMenu(store, engine);
 const grid = createGrid(store, engine, menu);
 const circle = createCircle(store, engine, menu);
+const keys = createKeys(store, engine, menu);
 const views = createViews([
   { id: "grid", name: "Grid", el: grid.el },
   { id: "circle", name: "Krug", el: circle.el },
@@ -41,6 +43,7 @@ app.append(
       transport.el,
     ),
     views.el,
+    keys.el,
   ),
 );
 

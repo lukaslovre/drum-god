@@ -1,6 +1,7 @@
 import type { Track } from "../model/pattern";
 import { emptyNotes, emptyRolls, STEP_COUNT } from "../model/pattern";
 import { BOOMBAP_VARIANTS } from "./sounds/boombap";
+import { BOOMBAP_LEADS, TRAP_LEADS } from "./sounds/lead";
 import { TRAP_VARIANTS } from "./sounds/trap";
 import type { SoundDef } from "./sounds/types";
 
@@ -22,6 +23,8 @@ export interface KitDef {
   swing: number;
   /** One slot per row; each offers variants, the first is the default. */
   slots: Variant[][];
+  /** Melody sounds for live playing; the first is the default. */
+  leads: Variant[];
   groove: Record<string, string>;
   rolls?: Record<string, Record<number, number>>;
   notes?: Record<string, Record<number, number>>;
@@ -33,6 +36,7 @@ const TRAP: KitDef = {
   bpm: 140,
   swing: 0,
   slots: Object.values(TRAP_VARIANTS),
+  leads: TRAP_LEADS,
   groove: {
     "trap.808.a": "x------o--o-----",
     "trap.kick.a": "x------o--o-----",
@@ -54,6 +58,7 @@ const BOOMBAP: KitDef = {
   bpm: 90,
   swing: 0.32,
   slots: Object.values(BOOMBAP_VARIANTS),
+  leads: BOOMBAP_LEADS,
   groove: {
     "bb.bass.a": "x------o-o------",
     "bb.kick.a": "x------o-o------",
@@ -118,6 +123,15 @@ export function slotVariants(kitId: string, index: number): Variant[] {
   // Two kits can offer the same kind of sound (e.g. two woodblocks): list each label once.
   const seen = new Set(own.map((v) => v.label));
   return [...own, ...borrowed.filter((v) => !seen.has(v.label) && seen.add(v.label))];
+}
+
+/** Melody sounds offered with a kit: its own, then the other kits' (labelled with the kit). */
+export function leadVariants(kitId: string): Variant[] {
+  const kit = kitById(kitId);
+  const others = KITS.filter((k) => k.id !== kit.id).flatMap((k) =>
+    k.leads.map((v) => ({ label: `${v.label} (${k.name})`, sound: v.sound })),
+  );
+  return [...kit.leads, ...others];
 }
 
 export function kitTracks(kit: KitDef): Track[] {

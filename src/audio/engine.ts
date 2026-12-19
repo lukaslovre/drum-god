@@ -77,6 +77,16 @@ export class Engine {
     this.trigger(soundId, trackId, volume, ctx.currentTime + 0.005, velocity, pitch);
   }
 
+  /** A live melody note. With `snap` and the beat playing, it lands on the nearest 16th. */
+  playNote(soundId: string, pitch: number, snap: boolean, velocity = 0.85): void {
+    const ctx = this.ensureContext();
+    this.applyVolume();
+    const now = ctx.currentTime + 0.005;
+    const heard = ctx.currentTime - (ctx.outputLatency || 0);
+    const time = this.playing && snap ? this.clock.snap(heard, now) : now;
+    this.trigger(soundId, "lead", 0.8, time, velocity, pitch);
+  }
+
   private applyVolume(): void {
     if (!this.ctx || !this.master) return;
     // Squared so the knob feels even: half-way sounds about half as loud.

@@ -25,8 +25,12 @@ Product direction (decided with the user):
   chaos, and it picks the candidate most unlike recent beats. 1/3 of beats ignore the maps ("wild").
   The user wants explorable over safe. A new genre = a kit plus a `Style`. Novi beat never changes
   tempo or swing (decided with the user). Background: `docs/beat-generation.md`.
-- Next: generative knobs view (density/chaos/syncopation/energy are `Knobs` in generate.ts), then
-  live playing.
+- Live melody (`src/ui/keys.ts`): the A and Z letter rows play the minor pentatonic in the 808's
+  key (no wrong notes), physical key positions labelled with the user's layout. "Na ritam" snaps
+  notes to the nearest 16th (`StepClock.snap`). Melody sounds are per kit (`leads` in kits.ts,
+  recipes in `sounds/lead.ts`), picked from the sticker on the strip.
+- Next: record the live melody into a loop (1-2 bars), then one-key chords; generative knobs view
+  (density/chaos/syncopation/energy are `Knobs` in generate.ts).
 
 ## Commands
 - `npm run dev` – dev server on http://localhost:5199 (`.claude/launch.json`: "drum-god")

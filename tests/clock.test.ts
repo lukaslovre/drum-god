@@ -75,3 +75,24 @@ describe("rolls with swing", () => {
     }
   });
 });
+
+describe("live notes snap to the beat", () => {
+  // At 120 BPM a 16th is 0.125 s. Started at 1, step 0 sounds at 1.05 and step 1 at 1.175.
+  const clock = () => {
+    const c = new StepClock(
+      () => 120,
+      () => 0,
+    );
+    c.start(1);
+    c.pump(1);
+    return c;
+  };
+
+  it("just after a step: plays at once", () => {
+    expect(clock().snap(1.07, 1.1)).toBe(1.1);
+  });
+
+  it("late in a step: waits for the next one", () => {
+    expect(clock().snap(1.14, 1.14)).toBeCloseTo(1.175, 6);
+  });
+});

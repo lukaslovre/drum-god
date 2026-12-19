@@ -12,6 +12,10 @@ export interface AppState {
   volume: number;
   /** A fill plays every this many bars (see FILL_CHOICES); 0 = never. */
   fillEvery: number;
+  /** Sound the keyboard melody plays. */
+  lead: string;
+  /** Live notes land on the nearest 16th (see StepClock.snap). */
+  snap: boolean;
 }
 
 type Listener = (s: AppState) => void;
@@ -107,6 +111,14 @@ export class Store {
     this.update({ fillEvery });
   }
 
+  setLead(lead: string): void {
+    this.update({ lead });
+  }
+
+  setSnap(snap: boolean): void {
+    this.update({ snap });
+  }
+
   setVolume(volume: number): void {
     this.update({ volume: clamp(volume, 0, 1) });
   }
@@ -123,7 +135,7 @@ export class Store {
   setKit(kitId: string): void {
     const kit = kitById(kitId);
     this.setPattern(() => createKitPattern(kit.id));
-    this.update({ bpm: kit.bpm, swing: kit.swing });
+    this.update({ bpm: kit.bpm, swing: kit.swing, lead: kit.leads[0]!.sound.id });
   }
 
   private update(patch: Partial<AppState>): void {
@@ -151,6 +163,8 @@ export function defaultState(): AppState {
     bpm: DEFAULT_KIT.bpm,
     swing: DEFAULT_KIT.swing,
     volume: 0.9,
+    lead: DEFAULT_KIT.leads[0]!.sound.id,
+    snap: true,
     fillEvery: 4,
   };
 }
@@ -183,12 +197,15 @@ export function parseSavedState(raw: string): AppState | null {
       });
     }
     if (upgraded.length === 0) return null;
+    const kit = s.pattern?.kit ?? DEFAULT_KIT.id;
     return {
-      pattern: { kit: s.pattern?.kit ?? DEFAULT_KIT.id, tracks: upgraded },
+      pattern: { kit, tracks: upgraded },
       bpm: s.bpm,
       swing: s.swing,
       volume: typeof s.volume === "number" ? s.volume : 0.9,
       fillEvery: typeof s.fillEvery === "number" ? s.fillEvery : 4,
+      lead: typeof s.lead === "string" && SOUNDS[s.lead] ? s.lead : kitById(kit).leads[0]!.sound.id,
+      snap: typeof s.snap === "boolean" ? s.snap : true,
     };
   } catch {
     return null;

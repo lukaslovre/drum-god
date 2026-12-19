@@ -30,7 +30,9 @@ export type Role =
   | "traphat"
   // Boom bap: pitched bassline that follows the kick, and a shaker that keeps time.
   | "bass"
-  | "shaker";
+  | "shaker"
+  // Melody played live from the keyboard; never a row, never generated.
+  | "lead";
 
 /** How many quick hits one step can play (a "roll"): 1 = normal, 2 = 32nds, 3 = triplets, 4 = 64ths. */
 export const ROLL_CHOICES = [1, 2, 3, 4] as const;
@@ -77,6 +79,7 @@ export const ROLE_WEIGHTS: Record<Role, number[]> = {
   traphat: [0.95, 0.4, 0.95, 0.4, 0.95, 0.4, 0.95, 0.5, 0.95, 0.4, 0.95, 0.4, 0.95, 0.5, 0.95, 0.6],
   bass: [0.95, 0.02, 0.2, 0.05, 0.02, 0.05, 0.3, 0.25, 0.3, 0.05, 0.45, 0.1, 0.02, 0.1, 0.25, 0.1],
   shaker: [0.5, 0.4, 0.85, 0.4, 0.5, 0.4, 0.85, 0.4, 0.5, 0.4, 0.85, 0.4, 0.5, 0.4, 0.85, 0.45],
+  lead: new Array<number>(16).fill(0),
 };
 
 /** Chance that a hit gets a roll when generated, per role. */
