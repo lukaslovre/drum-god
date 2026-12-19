@@ -19,8 +19,13 @@ Product direction (decided with the user):
 - Fills (`src/model/fill.ts`): every N bars the last beat plays a generated variation;
   the "Fill" button above the grid sets N, dots show the bar count.
 - Views: "Grid" and "Krug" (circle, Euclidean hits/length/rotate per row) tabs above the grid.
-- Next: smarter beat generation per `docs/beat-generation.md` (researched, not built), then the
-  generative knobs view on top of it, then live playing.
+- "Novi beat" (`src/model/generate.ts`) is style-driven: few hard rules (kick on 1, snare on 3,
+  808 follows the kick), level maps per role in `src/model/styles.ts`, noise scaled by chaos, and it
+  picks the candidate most unlike recent beats. 1/3 of beats ignore the maps ("wild"). The user wants
+  explorable over safe. Only Trap has a style; a new genre (boom bap next) = a new `Style`, kits
+  without one use the simple old generator. Background: `docs/beat-generation.md`.
+- Next: generative knobs view (density/chaos/syncopation/energy are `Knobs` in generate.ts), then
+  live playing.
 
 ## Commands
 - `npm run dev` – dev server on http://localhost:5199 (`.claude/launch.json`: "drum-god")

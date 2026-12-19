@@ -2,9 +2,9 @@ import type { Engine, Position } from "../audio/engine";
 import { SOUNDS } from "../audio/sounds/index";
 import { noteName } from "../audio/sounds/trap";
 import { FILL_CHOICES, FILL_START } from "../model/fill";
+import { generateRow } from "../model/generate";
 import {
   nextRoll,
-  randomizeTrack,
   SCALE,
   STEP_COUNT,
   setNote,
@@ -168,8 +168,7 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
           class: "round dice",
           title: `Novi ritam za ${sound.name}`,
           "aria-label": `Novi ritam za ${sound.name}`,
-          onclick: () =>
-            store.setPattern((p) => randomizeTrack(p, ti, createRng(), 0.3 + Math.random() * 0.5)),
+          onclick: () => store.setPattern((p) => generateRow(p, ti, createRng())),
         },
         h("span", { class: "pips" }),
       );

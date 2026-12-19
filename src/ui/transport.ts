@@ -1,6 +1,7 @@
 import type { Engine } from "../audio/engine";
 import { KITS } from "../audio/kits";
-import { clearPattern, randomizePattern } from "../model/pattern";
+import { newBeat } from "../model/generate";
+import { clearPattern, type Pattern } from "../model/pattern";
 import { createRng } from "../model/rng";
 import { BPM_MAX, BPM_MIN } from "../model/timing";
 import { defaultState, type Store } from "../state";
@@ -70,7 +71,14 @@ export function createTransport(store: Store, engine: Engine): Transport {
     set: (id) => store.setKit(id),
   });
 
-  const random = () => store.setPattern((p) => randomizePattern(p, createRng()));
+  // Recent beats, so "Novi beat" keeps going somewhere new instead of circling back.
+  const recent: Pattern[] = [];
+  const random = () =>
+    store.setPattern((p) => {
+      recent.push(p);
+      if (recent.length > 6) recent.shift();
+      return newBeat(p, createRng(), recent);
+    });
 
   const key = (label: string, title: string, onclick: () => void, extra = "") =>
     h("button", { class: `key ${extra}`, title, onclick }, label);

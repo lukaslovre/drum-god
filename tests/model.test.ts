@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { stepHits } from "../src/model/hits";
-import { randomizePattern, SCALE, setRoll, setStep } from "../src/model/pattern";
+import { setRoll, setStep } from "../src/model/pattern";
 import { createKitPattern } from "../src/model/presets";
-import { createRng } from "../src/model/rng";
 import { parseSavedState } from "../src/state";
 
 describe("rolls and notes", () => {
@@ -20,24 +19,6 @@ describe("rolls and notes", () => {
   it("turning a step off clears its roll", () => {
     const p = setStep(setRoll(setStep(trap(), hatIndex, 3, 1), hatIndex, 3, 3), hatIndex, 3, 0);
     expect(p.tracks[hatIndex]!.rolls[3]).toBe(1);
-  });
-
-  it("random trap beats: half-time snare, hat rolls appear, 808 notes stay in the scale", () => {
-    let snareOn3 = 0;
-    let snareOn2 = 0;
-    let rolls = 0;
-    for (let seed = 0; seed < 100; seed++) {
-      const p = randomizePattern(trap(), createRng(seed));
-      const snare = p.tracks.find((t) => t.role === "trapsnare")!;
-      snareOn3 += Number(snare.steps[8]! > 0);
-      snareOn2 += Number(snare.steps[4]! > 0);
-      rolls += p.tracks[hatIndex]!.rolls.filter((r) => r > 1).length;
-      const bass = p.tracks.find((t) => t.role === "bass808")!;
-      for (const n of bass.notes) expect(SCALE).toContain(n);
-    }
-    expect(snareOn3).toBeGreaterThan(90);
-    expect(snareOn2).toBe(0);
-    expect(rolls).toBeGreaterThan(50);
   });
 });
 
