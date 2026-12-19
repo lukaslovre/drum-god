@@ -13,21 +13,19 @@ Product direction (decided with the user):
   that can mix recipes and sample files (user will ask "I want X sounds").
 
 ## Commands
-- `npm run dev` – Vite dev server on http://localhost:5199 (`.claude/launch.json`: "drum-god")
-- `npm run check` – typecheck + all tests. Run after every change.
-- `REPORT=1 npx vitest run tests/report.test.ts --reporter=verbose` – peak/rms/brightness per sound
+- `npm run dev` – dev server on http://localhost:5199 (`.claude/launch.json`: "drum-god")
+- `npm run check` – typecheck + Biome lint/format check + tests. Run after every change.
+- `npm run fix` – Biome auto-format and safe fixes.
 
 ## Layout
-- `src/model/` – pure logic: pattern editing, random/mutate (role weights), timing, seeded RNG, presets
-- `src/audio/clock.ts` – lookahead step clock (pure, tested with fake time)
-- `src/audio/engine.ts` – live playback; `render.ts` – offline scheduling (tests, future WAV export)
-- `src/audio/bus.ts` – master chain (compressor + soft clip) shared by live and offline
-- `src/audio/sounds/` – sound recipes; any `BaseAudioContext`, so tests render them in Node
-- `src/state.ts` – store, undo/redo, localStorage
-- `src/ui/` – vanilla DOM, no framework
+- `src/model/` – pure rhythm logic (patterns, random/mutate, timing), no audio or DOM
+- `src/audio/` – Web Audio: playback engine, offline rendering, sound recipes in `sounds/`
+- `src/ui/` – vanilla DOM views, no framework; `src/state.ts` holds app state
+- `tests/` – Vitest; audio tests render real sound in Node
 
 ## Feedback loops
 - Tests render real audio in Node via `node-web-audio-api` (OfflineAudioContext):
   every sound must be audible, not clip, decay to silence, respond to velocity.
-  When adding a sound, these checks apply automatically (they iterate `KIT`).
+  New sounds get these checks automatically. Per-sound levels:
+  `REPORT=1 npx vitest run tests/report.test.ts --reporter=verbose`.
 - Check UI in the built-in browser; `window.drumGod` exposes `{ store, engine }`.

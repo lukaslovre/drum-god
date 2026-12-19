@@ -3,14 +3,14 @@ import type { Pattern } from "./pattern";
 
 /** Starting groove, written as text so it's easy to read and tweak. x = accent, o = normal, . = soft, - = off */
 const DEFAULT_GROOVE: Record<string, string> = {
-  kick:    "x---------o-----",
-  snare:   "----x-------x---",
-  clap:    "------------o---",
-  hat:     "o-.-o-.-o-.-o-o.",
+  kick: "x---------o-----",
+  snare: "----x-------x---",
+  clap: "------------o---",
+  hat: "o-.-o-.-o-.-o-o.",
   openhat: "--------------o-",
-  tom:     "----------------",
+  tom: "----------------",
   cowbell: "----------------",
-  zap:     "----------------",
+  zap: "----------------",
 };
 
 const SYMBOL: Record<string, number> = { x: 1, o: 0.8, ".": 0.45, "-": 0 };

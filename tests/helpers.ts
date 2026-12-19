@@ -21,13 +21,16 @@ export interface Stats {
 }
 
 export function stats(d: Float32Array, from = 0, to = d.length): Stats {
-  let peak = 0, sum = 0, nan = false, zc = 0;
+  let peak = 0,
+    sum = 0,
+    nan = false,
+    zc = 0;
   for (let i = from; i < to; i++) {
     const v = d[i]!;
     if (Number.isNaN(v)) nan = true;
     peak = Math.max(peak, Math.abs(v));
     sum += v * v;
-    if (i > from && (d[i - 1]! < 0) !== (v < 0)) zc++;
+    if (i > from && d[i - 1]! < 0 !== v < 0) zc++;
   }
   const n = Math.max(1, to - from);
   return { peak, rms: Math.sqrt(sum / n), nan, zcr: (zc / n) * SR };

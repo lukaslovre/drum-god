@@ -1,7 +1,7 @@
+import { SOUNDS } from "./audio/sounds/kit";
 import type { Pattern } from "./model/pattern";
 import { createDefaultPattern } from "./model/presets";
 import { BPM_MAX, BPM_MIN, clamp } from "./model/timing";
-import { SOUNDS } from "./audio/sounds/kit";
 
 export interface AppState {
   pattern: Pattern;

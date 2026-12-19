@@ -10,7 +10,7 @@ export type VoiceFn = (
   out: AudioNode,
   time: number,
   velocity: number,
-) => VoiceHandle | void;
+) => VoiceHandle | undefined;
 
 export interface SoundDef {
   id: string;

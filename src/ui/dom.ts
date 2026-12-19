@@ -1,5 +1,5 @@
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Handler = (e: any) => void;
+/** `never` param: accepts any listener signature, e.g. (e: PointerEvent) => void. */
+type Handler = (e: never) => void;
 type Attrs = Record<string, string | number | boolean | undefined | Handler>;
 
 /** Minimal element helper: h("button", { class: "x", onclick }, "text") */

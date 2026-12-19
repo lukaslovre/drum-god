@@ -3,7 +3,10 @@ import { StepClock } from "../src/audio/clock";
 import { stepDuration } from "../src/model/timing";
 
 function collect(bpm: number, swing: number, seconds: number) {
-  const clock = new StepClock(() => bpm, () => swing);
+  const clock = new StepClock(
+    () => bpm,
+    () => swing,
+  );
   clock.start(0);
   const out = [];
   for (let now = 0; now < seconds; now += 0.025) out.push(...clock.pump(now));
@@ -21,7 +24,9 @@ describe("StepClock", () => {
 
   it("never emits the same step twice and wraps at 16", () => {
     const steps = collect(140, 0.3, 5);
-    steps.forEach((s, i) => expect(s.step).toBe(i % 16));
+    steps.forEach((s, i) => {
+      expect(s.step).toBe(i % 16);
+    });
     const times = steps.map((s) => s.time);
     expect(new Set(times).size).toBe(times.length);
   });
@@ -37,7 +42,10 @@ describe("StepClock", () => {
   });
 
   it("stays ahead of the audio clock (lookahead)", () => {
-    const clock = new StepClock(() => 120, () => 0);
+    const clock = new StepClock(
+      () => 120,
+      () => 0,
+    );
     clock.start(0);
     const first = clock.pump(0);
     expect(first.length).toBeGreaterThan(0);

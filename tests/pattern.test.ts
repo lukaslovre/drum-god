@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
-  STEP_COUNT, VEL_ACCENT, VEL_NORMAL, clearPattern, countHits, cycleVelocity,
-  mutatePattern, randomizePattern, toggleStep,
+  clearPattern,
+  countHits,
+  cycleVelocity,
+  mutatePattern,
+  randomizePattern,
+  STEP_COUNT,
+  toggleStep,
+  VEL_ACCENT,
+  VEL_NORMAL,
 } from "../src/model/pattern";
 import { createDefaultPattern } from "../src/model/presets";
 import { createRng } from "../src/model/rng";
@@ -42,7 +49,9 @@ describe("random and mutate", () => {
   });
 
   it("random beats are musical: kick almost always on 1, snare/clap backbeat dominates", () => {
-    let kickOnOne = 0, backbeat = 0, offbeat = 0;
+    let kickOnOne = 0,
+      backbeat = 0,
+      offbeat = 0;
     for (let seed = 0; seed < 200; seed++) {
       const p = randomizePattern(base(), createRng(seed));
       const kick = p.tracks.find((t) => t.role === "kick")!;
@@ -70,7 +79,11 @@ describe("random and mutate", () => {
       const p = randomizePattern(base(), createRng(seed));
       const m = mutatePattern(p, createRng(seed + 99), 0.5);
       let diff = 0;
-      p.tracks.forEach((t, i) => t.steps.forEach((v, s) => (diff += Number(v !== m.tracks[i]!.steps[s]))));
+      p.tracks.forEach((t, i) => {
+        t.steps.forEach((v, s) => {
+          diff += Number(v !== m.tracks[i]!.steps[s]);
+        });
+      });
       expect(diff).toBeLessThanOrEqual(4);
     }
   });

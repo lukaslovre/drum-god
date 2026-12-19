@@ -1,5 +1,5 @@
-import { stepDuration, swingOffset } from "../model/timing";
 import { STEP_COUNT } from "../model/pattern";
+import { stepDuration, swingOffset } from "../model/timing";
 
 export interface ScheduledStep {
   step: number;

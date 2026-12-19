@@ -3,7 +3,7 @@ import { patternLength, schedulePattern } from "../src/audio/render";
 import { KIT } from "../src/audio/sounds/kit";
 import { randomizePattern } from "../src/model/pattern";
 import { createRng } from "../src/model/rng";
-import { SR, createDefaultPattern, offline, render, stats } from "./helpers";
+import { createDefaultPattern, offline, render, SR, stats } from "./helpers";
 
 async function renderSound(id: string, vel = 1) {
   const sound = KIT.find((s) => s.id === id)!;
@@ -43,7 +43,10 @@ describe("every kit sound", () => {
 
 describe("full mix", () => {
   it("default and random beats render without clipping or silence", async () => {
-    const patterns = [createDefaultPattern(), ...[1, 2, 3, 4, 5].map((s) => randomizePattern(createDefaultPattern(), createRng(s)))];
+    const patterns = [
+      createDefaultPattern(),
+      ...[1, 2, 3, 4, 5].map((s) => randomizePattern(createDefaultPattern(), createRng(s))),
+    ];
     for (const p of patterns) {
       const len = patternLength(120, 2);
       const ctx = offline(len + 0.6);
@@ -58,7 +61,10 @@ describe("full mix", () => {
   it("closed hat chokes the open hat", async () => {
     const base = createDefaultPattern();
     const only = (ids: Record<string, number[]>) => ({
-      tracks: base.tracks.map((t) => ({ ...t, steps: t.steps.map((_, i) => (ids[t.sound]?.includes(i) ? 1 : 0)) })),
+      tracks: base.tracks.map((t) => ({
+        ...t,
+        steps: t.steps.map((_, i) => (ids[t.sound]?.includes(i) ? 1 : 0)),
+      })),
     });
     const renderTail = async (p: ReturnType<typeof only>) => {
       const ctx = offline(1);

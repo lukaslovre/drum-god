@@ -31,14 +31,14 @@ export interface Pattern {
 /** Probability of a hit on each of the 16 steps, per role. */
 export const ROLE_WEIGHTS: Record<Role, number[]> = {
   //       1    e    &    a    2    e    &    a    3    e    &    a    4    e    &    a
-  kick:   [.95, .02, .12, .08, .10, .02, .30, .12, .55, .05, .40, .10, .10, .05, .25, .18],
-  snare:  [.00, .02, .02, .05, .95, .03, .05, .12, .02, .05, .03, .10, .95, .08, .10, .25],
-  clap:   [.00, .00, .02, .02, .55, .02, .02, .05, .00, .02, .02, .05, .55, .05, .08, .10],
-  hat:    [.85, .35, .85, .40, .85, .35, .85, .45, .85, .35, .85, .40, .85, .35, .85, .50],
-  openhat:[.00, .00, .45, .02, .00, .00, .40, .02, .00, .00, .45, .02, .00, .02, .40, .08],
-  tom:    [.00, .00, .00, .05, .00, .05, .08, .05, .00, .00, .05, .10, .02, .15, .25, .30],
-  perc:   [.05, .10, .25, .10, .05, .15, .20, .10, .05, .10, .30, .15, .05, .10, .20, .15],
-  fx:     [.10, .02, .02, .05, .02, .02, .08, .02, .05, .02, .05, .02, .02, .05, .05, .12],
+  kick: [0.95, 0.02, 0.12, 0.08, 0.1, 0.02, 0.3, 0.12, 0.55, 0.05, 0.4, 0.1, 0.1, 0.05, 0.25, 0.18],
+  snare: [0.0, 0.02, 0.02, 0.05, 0.95, 0.03, 0.05, 0.12, 0.02, 0.05, 0.03, 0.1, 0.95, 0.08, 0.1, 0.25],
+  clap: [0.0, 0.0, 0.02, 0.02, 0.55, 0.02, 0.02, 0.05, 0.0, 0.02, 0.02, 0.05, 0.55, 0.05, 0.08, 0.1],
+  hat: [0.85, 0.35, 0.85, 0.4, 0.85, 0.35, 0.85, 0.45, 0.85, 0.35, 0.85, 0.4, 0.85, 0.35, 0.85, 0.5],
+  openhat: [0.0, 0.0, 0.45, 0.02, 0.0, 0.0, 0.4, 0.02, 0.0, 0.0, 0.45, 0.02, 0.0, 0.02, 0.4, 0.08],
+  tom: [0.0, 0.0, 0.0, 0.05, 0.0, 0.05, 0.08, 0.05, 0.0, 0.0, 0.05, 0.1, 0.02, 0.15, 0.25, 0.3],
+  perc: [0.05, 0.1, 0.25, 0.1, 0.05, 0.15, 0.2, 0.1, 0.05, 0.1, 0.3, 0.15, 0.05, 0.1, 0.2, 0.15],
+  fx: [0.1, 0.02, 0.02, 0.05, 0.02, 0.02, 0.08, 0.02, 0.05, 0.02, 0.05, 0.02, 0.02, 0.05, 0.05, 0.12],
 };
 
 export function emptySteps(): number[] {
@@ -64,7 +64,8 @@ export function toggleStep(p: Pattern, track: number, step: number): Pattern {
 /** off -> normal -> accent -> soft -> normal ... (used by shift/right click on an active step) */
 export function cycleVelocity(p: Pattern, track: number, step: number): Pattern {
   const cur = p.tracks[track]?.steps[step] ?? 0;
-  const next = cur === 0 ? VEL_ACCENT : cur >= VEL_ACCENT ? VEL_SOFT : cur <= VEL_SOFT ? VEL_NORMAL : VEL_ACCENT;
+  const next =
+    cur === 0 ? VEL_ACCENT : cur >= VEL_ACCENT ? VEL_SOFT : cur <= VEL_SOFT ? VEL_NORMAL : VEL_ACCENT;
   return setStep(p, track, step, next);
 }
 

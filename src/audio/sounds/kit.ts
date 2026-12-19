@@ -65,7 +65,7 @@ const clap: SoundDef = {
     for (const [i, off] of [0, 0.011, 0.023].entries()) {
       g.gain.setValueAtTime(0.0001, t + off);
       g.gain.exponentialRampToValueAtTime((1.4 - i * 0.15) * vel, t + off + 0.001);
-      g.gain.exponentialRampToValueAtTime(0.14 * vel, t + off + 0.010);
+      g.gain.exponentialRampToValueAtTime(0.14 * vel, t + off + 0.01);
     }
     g.gain.setValueAtTime(1.2 * vel, t + 0.034);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);

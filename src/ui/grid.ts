@@ -1,6 +1,6 @@
 import type { Engine } from "../audio/engine";
 import { SOUNDS } from "../audio/sounds/kit";
-import { STEP_COUNT, cycleVelocity, randomizeTrack, setStep, VEL_NORMAL, withTrack } from "../model/pattern";
+import { cycleVelocity, randomizeTrack, STEP_COUNT, setStep, VEL_NORMAL, withTrack } from "../model/pattern";
 import { createRng } from "../model/rng";
 import type { Store } from "../state";
 import { h } from "./dom";
@@ -67,7 +67,7 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
     return row;
   };
 
-  store.get().pattern.tracks.forEach((_, i) => el.append(rowFor(i)));
+  for (let i = 0; i < store.get().pattern.tracks.length; i++) el.append(rowFor(i));
 
   const cellFrom = (e: PointerEvent) => {
     const target = document.elementFromPoint(e.clientX, e.clientY);
@@ -110,7 +110,7 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
     let changed = false;
     for (let s = last + dir; s !== hit.step + dir; s += dir) {
       const cur = store.get().pattern.tracks[track]!.steps[s]!;
-      if ((cur > 0) === (value > 0)) continue;
+      if (cur > 0 === value > 0) continue;
       store.setPattern((p) => setStep(p, track, s, value), false);
       changed = true;
     }

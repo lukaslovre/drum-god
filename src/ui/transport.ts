@@ -35,7 +35,14 @@ export function createTransport(store: Store, engine: Engine): Transport {
     h("div", { class: "readout" }, bpmValue, h("span", { class: "label" }, "BPM")),
     h("button", { class: "nudge", onclick: () => store.setBpm(store.get().bpm + 2) }, "+"),
   );
-  dragNumber(bpmValue.parentElement!, () => store.get().bpm, (v) => store.setBpm(v), 0.5, BPM_MIN, BPM_MAX);
+  dragNumber(
+    bpmValue.parentElement!,
+    () => store.get().bpm,
+    (v) => store.setBpm(v),
+    0.5,
+    BPM_MIN,
+    BPM_MAX,
+  );
 
   const swing = h("input", {
     type: "range",
@@ -46,20 +53,44 @@ export function createTransport(store: Store, engine: Engine): Transport {
     oninput: (e: Event) => store.setSwing(Number((e.target as HTMLInputElement).value) / 100),
   });
   const swingValue = h("span", { class: "value small" });
-  const swingBox = h("label", { class: "knob swing", title: "Swing: koliko ritam 'njiše'" }, h("span", { class: "label" }, "Swing"), swing, swingValue);
+  const swingBox = h(
+    "label",
+    { class: "knob swing", title: "Swing: koliko ritam 'njiše'" },
+    h("span", { class: "label" }, "Swing"),
+    swing,
+    swingValue,
+  );
 
   const random = () => store.setPattern((p) => randomizePattern(p, createRng()));
   const mutate = () => store.setPattern((p) => mutatePattern(p, createRng(), 0.5));
 
   const undo = h("button", { class: "ghost", title: "Poništi (Ctrl+Z)", onclick: () => store.undo() }, "↶");
-  const redo = h("button", { class: "ghost", title: "Ponovi (Ctrl+Shift+Z)", onclick: () => store.redo() }, "↷");
+  const redo = h(
+    "button",
+    { class: "ghost", title: "Ponovi (Ctrl+Shift+Z)", onclick: () => store.redo() },
+    "↷",
+  );
 
   const actions = h(
     "div",
     { class: "actions" },
-    h("button", { class: "action primary", onclick: random, title: "Novi ritam (R)" }, h("span", { class: "ico" }, "⚄"), "Novi beat"),
-    h("button", { class: "action", onclick: mutate, title: "Mala promjena (M)" }, h("span", { class: "ico" }, "✶"), "Mutiraj"),
-    h("button", { class: "action", onclick: () => store.setPattern(clearPattern), title: "Obriši sve" }, "Očisti"),
+    h(
+      "button",
+      { class: "action primary", onclick: random, title: "Novi ritam (R)" },
+      h("span", { class: "ico" }, "⚄"),
+      "Novi beat",
+    ),
+    h(
+      "button",
+      { class: "action", onclick: mutate, title: "Mala promjena (M)" },
+      h("span", { class: "ico" }, "✶"),
+      "Mutiraj",
+    ),
+    h(
+      "button",
+      { class: "action", onclick: () => store.setPattern(clearPattern), title: "Obriši sve" },
+      "Očisti",
+    ),
     undo,
     redo,
   );
@@ -93,7 +124,8 @@ function dragNumber(
     const startY = e.clientY;
     const start = get();
     el.setPointerCapture(e.pointerId);
-    const move = (ev: PointerEvent) => set(Math.min(max, Math.max(min, start + (startY - ev.clientY) * perPixel)));
+    const move = (ev: PointerEvent) =>
+      set(Math.min(max, Math.max(min, start + (startY - ev.clientY) * perPixel)));
     const up = () => {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
