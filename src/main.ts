@@ -10,6 +10,8 @@ import { createViews } from "./ui/views";
 import "@fontsource-variable/fredoka";
 import "./style.css";
 import "./ui/views.css";
+import "./ui/sound-menu.css";
+import "./ui/keys.css";
 import "./ui/circle.css";
 
 const store = new Store();

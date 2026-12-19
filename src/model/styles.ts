@@ -151,9 +151,9 @@ export const BOOM_BAP: Style = {
   swing: [0.16, 0.5],
 };
 
-/** Styles by kit id. A new genre = a new Style here; kits without one use the simple generator. */
+/** Styles by kit id. A new genre = a new kit plus a new Style here. */
 const BY_KIT: Record<string, Style> = { trap: TRAP, boombap: BOOM_BAP };
 
-export function styleFor(kitId: string): Style | null {
-  return BY_KIT[kitId] ?? null;
+export function styleFor(kitId: string): Style {
+  return BY_KIT[kitId] ?? TRAP;
 }

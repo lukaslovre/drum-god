@@ -4,8 +4,6 @@ import {
   ROLE_WEIGHTS,
   SCALE,
   STEP_COUNT,
-  randomizePattern as simpleBeat,
-  randomizeTrack as simpleRow,
   type Track,
   type TrackContent,
   withTrack,
@@ -259,10 +257,9 @@ function openReplacesClosed(tracks: Track[]): Track[] {
   );
 }
 
-/** A whole new beat. Kits without a style use the simple generator. */
+/** A whole new beat. */
 export function generateBeat(p: Pattern, rng: Rng, knobs: Knobs = DEFAULT_KNOBS): Pattern {
   const style = styleFor(p.kit);
-  if (!style) return simpleBeat(p, rng);
   const wild = rng() < WILD_CHANCE;
   const plays = p.tracks.map((t) => {
     const g = groupOf(t.role);
@@ -300,7 +297,7 @@ function stripEuclid(t: Track): Track {
 export function generateRow(p: Pattern, index: number, rng: Rng, knobs: Knobs = DEFAULT_KNOBS): Pattern {
   const style = styleFor(p.kit);
   const track = p.tracks[index];
-  if (!style || !track) return simpleRow(p, index, rng);
+  if (!track) return p;
   const group = groupOf(track.role);
   const hatTrack = p.tracks.find((t) => groupOf(t.role) === "hat");
   const ctx: Context = {

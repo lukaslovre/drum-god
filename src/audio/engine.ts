@@ -27,7 +27,7 @@ export interface Position {
 
 const STOPPED: Position = { step: -1, bar: 0, fill: false };
 
-/** Plays a pattern through Web Audio. UI asks `currentStep()` each frame for the playhead. */
+/** Plays a pattern through Web Audio. The UI asks `position()` each frame for the playhead. */
 export class Engine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -162,9 +162,5 @@ export class Engine {
   /** The fill being played (or about to be), for the UI to show its extra hits. */
   currentFill(): Pattern | null {
     return this.fill;
-  }
-
-  currentStep(): number {
-    return this.position().step;
   }
 }

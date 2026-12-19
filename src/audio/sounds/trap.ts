@@ -3,8 +3,8 @@ import type { SoundDef, VoiceHandle } from "./types";
 import { chain, envGain, fadeOut, filter, noise, osc, saturator } from "./util";
 
 /**
- * Trap sounds. Each one is a factory with a few parameters, so the sound lab
- * (lab.html) can offer variants side by side and the kit picks one.
+ * Trap sounds. Each one is a factory with a few parameters, so a row can
+ * offer several variants of the same instrument.
  */
 
 /** F1: a common trap key, and low enough to feel without vanishing on laptop speakers. */
@@ -202,8 +202,7 @@ export function makePerc(id: string, name: string, role: Role, hue: number, o: O
 }
 
 /**
- * Variants per slot, for the sound lab. The kit uses one of each (see kits.ts).
- * Labels are what the lab shows next to the letter.
+ * Variants per row (first = default). Labels are what the sound menu shows.
  */
 export const TRAP_VARIANTS: Record<string, { label: string; sound: SoundDef }[]> = {
   "808": [

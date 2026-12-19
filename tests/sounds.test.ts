@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { KITS } from "../src/audio/kits";
 import { patternLength, schedulePattern } from "../src/audio/render";
 import { ALL_SOUNDS as KIT } from "../src/audio/sounds/index";
-import { randomizePattern } from "../src/model/pattern";
+import { generateBeat } from "../src/model/generate";
 import { createKitPattern } from "../src/model/presets";
 import { createRng } from "../src/model/rng";
 import { offline, render, SR, stats } from "./helpers";
@@ -47,7 +47,7 @@ describe("full mix", () => {
   it("every kit's default and random beats render without clipping or silence", async () => {
     const patterns = KITS.flatMap((k) => [
       createKitPattern(k.id),
-      ...[1, 2, 3].map((s) => randomizePattern(createKitPattern(k.id), createRng(s))),
+      ...[1, 2, 3].map((s) => generateBeat(createKitPattern(k.id), createRng(s))),
     ]);
     for (const p of patterns) {
       const len = patternLength(120, 2);
