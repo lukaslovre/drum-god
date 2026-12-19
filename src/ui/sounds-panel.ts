@@ -71,6 +71,7 @@ export function createSoundsPanel(
           { class: "sound-row", style: `--hue:${first.hue}` },
           h("span", { class: "sticker" }, first.name),
           h("div", { class: "variants" }, ...buttons),
+          h("span", { class: "unused-tag" }, "nema udaraca"),
         );
       }),
     );
@@ -80,6 +81,11 @@ export function createSoundsPanel(
     const { pattern } = store.get();
     if (el.hidden) return;
     if (builtFor !== pattern.kit) build(pattern.kit);
+    // Rows with no hits in the beat are dimmed: you won't hear a change there.
+    [...list.children].forEach((row, ti) => {
+      const used = pattern.tracks[ti]?.steps.some((v) => v > 0) ?? false;
+      row.classList.toggle("unused", !used);
+    });
     list.querySelectorAll<HTMLButtonElement>(".variant").forEach((b) => {
       const row = b.closest(".sound-row");
       const ti = row ? [...list.children].indexOf(row) : -1;
