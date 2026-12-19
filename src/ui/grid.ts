@@ -95,7 +95,7 @@ export function createGrid(
   const fillLabel = (every: number) => (every === 0 ? "isklj." : `svaki ${every}.`);
   const fillButton = h("button", {
     class: "fill-button",
-    title: "Koliko često svira fill (varijacija zadnje dobe). Klikni za promjenu.",
+    title: "Koliko često zadnja doba svira varijaciju (fill)",
     onclick: () => {
       const i = FILL_CHOICES.indexOf(store.get().fillEvery as (typeof FILL_CHOICES)[number]);
       store.setFillEvery(FILL_CHOICES[(i + 1) % FILL_CHOICES.length]!);
@@ -379,8 +379,8 @@ export function createGrid(
         c.title = !on
           ? ""
           : sound?.pitched
-            ? `Ton ${note}. Povuci gore/dolje za ton, klikni za roll, desni klik briše.`
-            : `Jačina ${Math.round(v * 100)}%. Povuci gore/dolje za jačinu, klikni za roll, desni klik briše.`;
+            ? `Ton ${note}. Povuci gore/dolje za ton, klik za roll, desni klik briše.`
+            : `Jačina ${Math.round(v * 100)}%. Povuci gore/dolje za jačinu, klik za roll, desni klik briše.`;
       });
     });
   };
