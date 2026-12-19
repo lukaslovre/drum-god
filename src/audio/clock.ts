@@ -3,6 +3,8 @@ import { stepDuration, swingOffset } from "../model/timing";
 
 export interface ScheduledStep {
   step: number;
+  /** Bars since play started, 0-based. */
+  bar: number;
   /** Audio-clock time the step should sound at (swing already applied). */
   time: number;
 }
@@ -15,6 +17,7 @@ export interface ScheduledStep {
 export class StepClock {
   private nextGridTime = 0;
   private nextStep = 0;
+  private bar = 0;
 
   constructor(
     private readonly getBpm: () => number,
@@ -25,6 +28,7 @@ export class StepClock {
   start(now: number): void {
     this.nextGridTime = now + 0.05;
     this.nextStep = 0;
+    this.bar = 0;
   }
 
   pump(now: number): ScheduledStep[] {
@@ -35,10 +39,12 @@ export class StepClock {
       const bpm = this.getBpm();
       out.push({
         step: this.nextStep,
+        bar: this.bar,
         time: this.nextGridTime + swingOffset(this.nextStep, bpm, this.getSwing()),
       });
       this.nextGridTime += stepDuration(bpm);
       this.nextStep = (this.nextStep + 1) % STEP_COUNT;
+      if (this.nextStep === 0) this.bar++;
     }
     return out;
   }

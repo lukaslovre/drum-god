@@ -10,6 +10,8 @@ export interface AppState {
   swing: number;
   /** Master volume 0..1. */
   volume: number;
+  /** A fill plays every this many bars (see FILL_CHOICES); 0 = never. */
+  fillEvery: number;
 }
 
 type Listener = (s: AppState) => void;
@@ -101,6 +103,10 @@ export class Store {
     this.update({ swing: clamp(swing, 0, 1) });
   }
 
+  setFillEvery(fillEvery: number): void {
+    this.update({ fillEvery });
+  }
+
   setVolume(volume: number): void {
     this.update({ volume: clamp(volume, 0, 1) });
   }
@@ -145,6 +151,7 @@ export function defaultState(): AppState {
     bpm: DEFAULT_KIT.bpm,
     swing: DEFAULT_KIT.swing,
     volume: 0.9,
+    fillEvery: 4,
   };
 }
 
@@ -180,6 +187,7 @@ export function parseSavedState(raw: string): AppState | null {
       bpm: s.bpm,
       swing: s.swing,
       volume: typeof s.volume === "number" ? s.volume : 0.9,
+      fillEvery: typeof s.fillEvery === "number" ? s.fillEvery : 4,
     };
   } catch {
     return null;

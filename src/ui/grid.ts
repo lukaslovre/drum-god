@@ -1,6 +1,7 @@
-import type { Engine } from "../audio/engine";
+import type { Engine, Position } from "../audio/engine";
 import { SOUNDS } from "../audio/sounds/index";
 import { noteName } from "../audio/sounds/trap";
+import { FILL_CHOICES, FILL_START } from "../model/fill";
 import {
   nextRoll,
   randomizeTrack,
@@ -57,13 +58,13 @@ function scaleIndex(semitones: number): number {
  * so other views (circle, generator...) can sit next to it later.
  * Rows are rebuilt when the kit (the set of sounds) changes.
  */
-export function createGrid(store: Store, engine: Engine): { el: HTMLElement; frame(step: number): void } {
+export function createGrid(store: Store, engine: Engine): { el: HTMLElement; frame(pos: Position): void } {
   const leds: HTMLElement[] = [];
   const ledRow = h(
     "div",
     { class: "row leds", "aria-hidden": "true" },
     h("span"),
-    h("span"),
+    h("span", { class: "bars", title: "Taktovi: zadnji u nizu svira fill" }),
     h("div", { class: "steps" }),
   );
   for (let s = 0; s < STEP_COUNT; s++) {
@@ -80,6 +81,43 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
   let builtFor = "";
   let gesture: Gesture | null = null;
   let lastStep = -1;
+  let lastBar = -1;
+  let barDots: HTMLElement[] = [];
+  let dotsFor = -1;
+  const barsEl = ledRow.children[1] as HTMLElement;
+
+  // Fill frequency: click cycles off -> every 8 -> 4 -> 2 bars.
+  const fillLabel = (every: number) => (every === 0 ? "isklj." : `svaki ${every}.`);
+  const fillButton = h("button", {
+    class: "fill-button",
+    title: "Koliko često svira fill (varijacija zadnje dobe). Klikni za promjenu.",
+    onclick: () => {
+      const i = FILL_CHOICES.indexOf(store.get().fillEvery as (typeof FILL_CHOICES)[number]);
+      store.setFillEvery(FILL_CHOICES[(i + 1) % FILL_CHOICES.length]!);
+    },
+  });
+  ledRow.firstElementChild!.append(fillButton);
+  const renderFillButton = () => {
+    const every = store.get().fillEvery;
+    fillButton.replaceChildren(h("span", { class: "dd-label" }, "Fill"), h("b", {}, fillLabel(every)));
+    fillButton.setAttribute("aria-label", `Fill: ${every === 0 ? "isključen" : `svaki ${every}. takt`}`);
+  };
+  store.subscribe(renderFillButton);
+  renderFillButton();
+
+  /** One dot per bar of the fill cycle; the last one (the fill bar) is marked. */
+  const renderBars = (every: number, bar: number) => {
+    if (every !== dotsFor) {
+      dotsFor = every;
+      barDots = Array.from({ length: every }, (_, i) =>
+        h("span", { class: `bar-dot${i === every - 1 ? " fill" : ""}` }),
+      );
+      barsEl.replaceChildren(...barDots);
+    }
+    barDots.forEach((d, i) => {
+      d.classList.toggle("lit", bar >= 0 && i === bar % every);
+    });
+  };
 
   const trackAt = (ti: number) => store.get().pattern.tracks[ti]!;
   const soundAt = (ti: number) => SOUNDS[trackAt(ti).sound]!;
@@ -358,19 +396,28 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
 
   return {
     el,
-    frame(step: number) {
+    frame({ step, bar, fill }: Position) {
+      const every = store.get().fillEvery;
+      if (bar !== lastBar || every !== dotsFor || step < 0) {
+        renderBars(every, step < 0 ? -1 : bar);
+        lastBar = step < 0 ? -1 : bar;
+      }
       if (step === lastStep) return;
+      ledRow.classList.toggle("filling", fill && step >= FILL_START);
       if (lastStep >= 0) leds[lastStep]!.classList.remove("lit");
       if (step >= 0) {
         leds[step]!.classList.add("lit");
-        for (const row of cells) {
+        // During a fill, its extra hits flash on empty pads too.
+        const fillTracks = fill && step >= FILL_START ? engine.currentFill()?.tracks : undefined;
+        cells.forEach((row, ti) => {
           const c = row[step]!;
-          if (!c.classList.contains("on")) continue;
+          const ghost = !c.classList.contains("on") && (fillTracks?.[ti]?.steps[step] ?? 0) > 0;
+          if (!c.classList.contains("on") && !ghost) return;
           // Restart the "struck" animation.
-          c.classList.remove("hit");
+          c.classList.remove("hit", "ghost");
           void c.offsetWidth;
-          c.classList.add("hit");
-        }
+          c.classList.add(ghost ? "ghost" : "hit");
+        });
       }
       lastStep = step;
     },

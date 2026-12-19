@@ -16,7 +16,9 @@ Product direction (decided with the user):
   other kits; the user picks them in the "Zvukovi" panel next to the kit picker.
 - Pad gestures follow FL Studio: left click draws (click an active pad = cycle roll),
   right click erases, drag up/down = velocity (808: note).
-- Next ideas, in order: fills against repetition, then other input views
+- Fills (`src/model/fill.ts`): every N bars the last beat plays a generated variation;
+  the "Fill" button above the grid sets N, dots show the bar count.
+- Next ideas: smarter beat generation, then other input views
   (circle/euclidean, generative knobs, live playing), one at a time.
 
 ## Commands

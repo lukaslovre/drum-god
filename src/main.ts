@@ -14,6 +14,7 @@ const engine = new Engine({
   bpm: () => store.get().bpm,
   swing: () => store.get().swing,
   volume: () => store.get().volume,
+  fillEvery: () => store.get().fillEvery,
 });
 
 const transport = createTransport(store, engine);
@@ -65,7 +66,7 @@ window.addEventListener("keyup", (e) => {
 });
 
 const loop = () => {
-  grid.frame(engine.currentStep());
+  grid.frame(engine.position());
   requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);
