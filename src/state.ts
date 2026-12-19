@@ -47,11 +47,21 @@ export class Store {
     this.update({ pattern: next });
   }
 
-  /** Mark the start of a drag gesture so the whole drag undoes as one step. */
-  checkpoint(): void {
-    this.past.push(this.state.pattern);
+  private gestureStart: Pattern | null = null;
+
+  /** Start of a drag: edits until endGesture() undo as one step (non-undoable setPattern calls). */
+  beginGesture(): void {
+    this.gestureStart = this.state.pattern;
+  }
+
+  endGesture(): void {
+    const start = this.gestureStart;
+    this.gestureStart = null;
+    if (!start || start === this.state.pattern) return;
+    this.past.push(start);
     if (this.past.length > HISTORY_LIMIT) this.past.shift();
     this.future = [];
+    this.update({});
   }
 
   undo(): void {

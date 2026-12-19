@@ -29,3 +29,9 @@ Product direction (decided with the user):
   New sounds get these checks automatically. Per-sound levels:
   `REPORT=1 npx vitest run tests/report.test.ts --reporter=verbose`.
 - Check UI in the built-in browser; `window.drumGod` exposes `{ store, engine }`.
+
+## Design and copy
+- Look: blue molded-plastic toy on a pink table, Fredoka, pads are plastic keys
+  that light in the instrument's color. Keep new UI in that world.
+- Interactions should be discoverable on the control itself; no help text bars.
+- UI copy is Croatian, short, plain. Instrument names stay English (as in FL Studio).

@@ -3,6 +3,7 @@ import { Store } from "./state";
 import { h } from "./ui/dom";
 import { createGrid } from "./ui/grid";
 import { createTransport } from "./ui/transport";
+import "@fontsource-variable/fredoka";
 import "./style.css";
 
 const store = new Store();
@@ -17,23 +18,13 @@ const grid = createGrid(store, engine);
 
 const app = document.getElementById("app")!;
 app.append(
-  h("header", { class: "top" }, h("h1", { class: "logo" }, "DRUM", h("span", {}, "GOD")), transport.el),
-  h("main", {}, grid.el),
   h(
-    "footer",
-    { class: "hints" },
-    hint("Space", "play/stop"),
-    hint("R", "novi beat"),
-    hint("M", "mutiraj"),
-    hint("Ctrl+Z", "poništi"),
-    hint("Desni klik / Shift", "jačina udarca"),
-    hint("Povuci", "crtaj po redu"),
+    "div",
+    { class: "device" },
+    h("header", { class: "top" }, h("h1", { class: "logo" }, "Drum God"), transport.el),
+    grid.el,
   ),
 );
-
-function hint(key: string, text: string) {
-  return h("span", { class: "hint" }, h("kbd", {}, key), text);
-}
 
 window.addEventListener("keydown", (e) => {
   if (e.target instanceof HTMLInputElement && e.target.type !== "range") return;
