@@ -2,9 +2,11 @@ import { Engine } from "./audio/engine";
 import { Store } from "./state";
 import { h } from "./ui/dom";
 import { createGrid } from "./ui/grid";
+import { createSoundsPanel } from "./ui/sounds-panel";
 import { createTransport } from "./ui/transport";
 import "@fontsource-variable/fredoka";
 import "./style.css";
+import "./ui/sounds-panel.css";
 
 const store = new Store();
 const engine = new Engine({
@@ -16,6 +18,7 @@ const engine = new Engine({
 
 const transport = createTransport(store, engine);
 const grid = createGrid(store, engine);
+const sounds = createSoundsPanel(store, engine, grid.el);
 
 const app = document.getElementById("app")!;
 app.append(
@@ -25,10 +28,16 @@ app.append(
     h(
       "header",
       { class: "top" },
-      h("div", { class: "brand" }, h("h1", { class: "logo" }, "Drum God"), transport.kitEl),
+      h(
+        "div",
+        { class: "brand" },
+        h("h1", { class: "logo" }, "Drum God"),
+        h("div", { class: "kit-row" }, transport.kitEl, sounds.button),
+      ),
       transport.el,
     ),
     grid.el,
+    sounds.el,
   ),
 );
 
@@ -47,8 +56,6 @@ window.addEventListener("keydown", (e) => {
     store.redo();
   } else if (!mod && e.key.toLowerCase() === "r") {
     transport.random();
-  } else if (!mod && e.key.toLowerCase() === "m") {
-    transport.mutate();
   }
 });
 

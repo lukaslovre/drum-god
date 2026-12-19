@@ -1,6 +1,6 @@
 import type { Engine } from "../audio/engine";
 import { KITS } from "../audio/kits";
-import { clearPattern, mutatePattern, randomizePattern } from "../model/pattern";
+import { clearPattern, randomizePattern } from "../model/pattern";
 import { createRng } from "../model/rng";
 import { BPM_MAX, BPM_MIN } from "../model/timing";
 import { defaultState, type Store } from "../state";
@@ -14,7 +14,6 @@ export interface Transport {
   kitEl: HTMLElement;
   togglePlay(): void;
   random(): void;
-  mutate(): void;
 }
 
 export function createTransport(store: Store, engine: Engine): Transport {
@@ -72,7 +71,6 @@ export function createTransport(store: Store, engine: Engine): Transport {
   });
 
   const random = () => store.setPattern((p) => randomizePattern(p, createRng()));
-  const mutate = () => store.setPattern((p) => mutatePattern(p, createRng(), 0.5));
 
   const key = (label: string, title: string, onclick: () => void, extra = "") =>
     h("button", { class: `key ${extra}`, title, onclick }, label);
@@ -91,7 +89,6 @@ export function createTransport(store: Store, engine: Engine): Transport {
       "div",
       { class: "keys" },
       key("Novi beat", "Novi beat (R)", random, "big"),
-      key("Mutiraj", "Malo promijeni beat (M)", mutate),
       key("Očisti", "Obriši sve udarce", () => store.setPattern(clearPattern)),
       h("div", { class: "history" }, undo, redo),
     ),
@@ -108,5 +105,5 @@ export function createTransport(store: Store, engine: Engine): Transport {
   store.subscribe(render);
   render();
 
-  return { el, kitEl: kit.el, togglePlay, random, mutate };
+  return { el, kitEl: kit.el, togglePlay, random };
 }

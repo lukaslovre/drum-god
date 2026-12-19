@@ -38,12 +38,6 @@ function beatGroup(steps: HTMLElement, s: number): HTMLElement {
   return (steps.children[i] as HTMLElement | undefined) ?? steps.appendChild(h("div", { class: "beat" }));
 }
 
-const SPEAKER_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-  <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
-  <path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-  <path class="cross" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-</svg>`;
-
 /** Note label: the 808 root is F1, so semitone 0 = "F1", 12 = "F2". */
 function noteLabel(semitones: number): string {
   return `${noteName(semitones)}${1 + Math.floor((semitones + 5) / 12)}`;
@@ -119,13 +113,16 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
         },
         sound.name,
       );
-      const mute = h("button", {
-        class: "mute",
-        title: "Utišaj",
-        "aria-label": `Utišaj ${sound.name}`,
-        onclick: () => store.setPattern((p) => withTrack(p, ti, (t) => ({ ...t, muted: !t.muted }))),
-      });
-      mute.innerHTML = SPEAKER_ICON;
+      const mute = h(
+        "button",
+        {
+          class: "round mute",
+          title: "Utišaj",
+          "aria-label": `Utišaj ${sound.name}`,
+          onclick: () => store.setPattern((p) => withTrack(p, ti, (t) => ({ ...t, muted: !t.muted }))),
+        },
+        "M",
+      );
       mutes.push(mute);
       const dice = h(
         "button",
@@ -155,7 +152,7 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
         "div",
         { class: `row${sound.pitched ? " pitched" : ""}`, style: `--hue:${sound.hue}` },
         name,
-        h("div", { class: "row-btns" }, dice, mute),
+        h("div", { class: "row-btns" }, mute, dice),
         steps,
       );
       rows.push(row);

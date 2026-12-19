@@ -105,6 +105,14 @@ export class Store {
     this.update({ volume: clamp(volume, 0, 1) });
   }
 
+  /** Swap the sound of one row; its steps and its role (how random fills it) stay. */
+  setSound(trackIndex: number, soundId: string): void {
+    this.setPattern((p) => ({
+      ...p,
+      tracks: p.tracks.map((t, i) => (i === trackIndex ? { ...t, sound: soundId } : t)),
+    }));
+  }
+
   /** Switch kit: loads its sounds, starting groove, tempo and swing. Undo brings the old beat back. */
   setKit(kitId: string): void {
     const kit = kitById(kitId);

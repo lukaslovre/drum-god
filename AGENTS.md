@@ -4,7 +4,7 @@ Toy drum machine in the browser. The user is "vibe coding": they only see the
 end product, the codebase is fully the agent's. Talk to the user in Croatian.
 
 Product direction (decided with the user):
-- Toy, not a pro tool: instant fun, can't sound bad, random/mutate, undo.
+- Toy, not a pro tool: instant fun, can't sound bad, random beats, undo.
 - Drums first, plus later ONE melodic layer (bass/chords) that can't go wrong.
 - Input style is still an experiment: grid exists; circle and "energy/density"
   generator views are planned so the user can compare. All views edit the same
@@ -12,8 +12,8 @@ Product direction (decided with the user):
 - The user listens to trap/rap: Trap is the default kit (808 with notes, hat rolls,
   half-time snare). Kits live in `src/audio/kits.ts`; sounds are synthesized recipes
   in `src/audio/sounds/`. Later: sound packs mixing recipes and sample files.
-- `lab.html` is a temporary sound lab: the user picks variants by ear and pastes the
-  result; put the picks into the trap kit in `kits.ts`.
+- Each kit row offers sound variants (`slots` in `kits.ts`), plus same-kind sounds from
+  other kits; the user picks them in the "Zvukovi" panel next to the kit picker.
 - Pad gestures follow FL Studio: left click draws (click an active pad = cycle roll),
   right click erases, drag up/down = velocity (808: note).
 - Next ideas, in order: fills against repetition, then other input views

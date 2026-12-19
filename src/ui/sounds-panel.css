@@ -1,0 +1,51 @@
+.kit-row {
+  display: flex;
+  gap: 8px;
+}
+.dd-button.active {
+  background: linear-gradient(180deg, #ffd873, var(--amber));
+  color: #4a2c00;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0 4px;
+}
+.panel-title {
+  margin: 0;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 600;
+}
+.sound-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sound-row {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  align-items: center;
+  gap: 16px;
+}
+.sound-row .sticker {
+  display: flex;
+  align-items: center;
+}
+.variants {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.key.variant.picked {
+  background: linear-gradient(180deg, hsl(var(--hue) 95% 82%) 0%, hsl(var(--hue) 80% 68%) 100%);
+  color: hsl(var(--hue) 55% 22%);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.65),
+    0 3px 0 hsl(var(--hue) 45% 45%),
+    0 0 14px hsl(var(--hue) 100% 70% / 0.6);
+}
+.grid[hidden] {
+  display: none;
+}

@@ -335,7 +335,7 @@ button:disabled {
 }
 .row {
   display: grid;
-  grid-template-columns: 112px 64px 1fr;
+  grid-template-columns: 112px 84px 1fr;
   align-items: center;
   gap: 12px;
 }
@@ -405,6 +405,10 @@ button:disabled {
   height: 32px;
   border-radius: 8px;
   font-size: 14px;
+}
+.row.muted .mute {
+  background: linear-gradient(180deg, #ffd873, var(--amber));
+  color: #4a2c00;
 }
 .row.muted .steps,
 .row.muted .sticker {
@@ -624,29 +628,4 @@ button:disabled {
     rgb(255 255 255 / 0.55) calc(100% / var(--r) - 1.5px) calc(100% / var(--r))
   );
   pointer-events: none;
-}
-
-/* Mute: a small speaker icon, not a big button. Amber with a cross when muted. */
-.row-btns .mute {
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  color: rgb(255 255 255 / 0.7);
-}
-.row-btns .mute:hover {
-  color: #fff;
-}
-.row-btns .mute .cross {
-  display: none;
-}
-.row.muted .row-btns .mute {
-  color: var(--amber);
-}
-.row.muted .row-btns .mute .wave {
-  display: none;
-}
-.row.muted .row-btns .mute .cross {
-  display: inline;
 }
