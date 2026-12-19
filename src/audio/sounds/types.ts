@@ -1,0 +1,26 @@
+import type { Role } from "../../model/pattern";
+
+/** Handle returned by a voice so it can be cut short (e.g. closed hat chokes open hat). */
+export interface VoiceHandle {
+  stop(time: number): void;
+}
+
+export type VoiceFn = (
+  ctx: BaseAudioContext,
+  out: AudioNode,
+  time: number,
+  velocity: number,
+) => VoiceHandle | void;
+
+export interface SoundDef {
+  id: string;
+  name: string;
+  role: Role;
+  /** Hue (0-360) for the UI. */
+  hue: number;
+  /** Sounds in the same choke group cut each other off. */
+  choke?: string;
+  /** Rough length in seconds, used by tests to know how long to render. */
+  length: number;
+  play: VoiceFn;
+}
