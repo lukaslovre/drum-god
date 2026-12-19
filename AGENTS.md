@@ -28,7 +28,8 @@ Product direction (decided with the user):
   every sound must be audible, not clip, decay to silence, respond to velocity.
   New sounds get these checks automatically. Per-sound levels:
   `REPORT=1 npx vitest run tests/report.test.ts --reporter=verbose`.
-- Check UI in the built-in browser; `window.drumGod` exposes `{ store, engine }`.
+- Check UI in the built-in browser. Pad, mute and knob labels carry their state, so the
+  accessibility tree shows the whole beat; keep it that way. `window.drumGod` exposes `{ store, engine }`.
 
 ## Design and copy
 - Look: blue molded-plastic toy on a pink table, Fredoka, pads are plastic keys

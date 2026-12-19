@@ -45,6 +45,7 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
   const el = h("div", { class: "grid" }, ledRow);
   const cells: HTMLButtonElement[][] = [];
   const rows: HTMLElement[] = [];
+  const mutes: HTMLButtonElement[] = [];
   let gesture: Gesture | null = null;
   let lastStep = -1;
 
@@ -81,6 +82,7 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
       },
       "M",
     );
+    mutes.push(mute);
     const dice = h(
       "button",
       {
@@ -148,6 +150,31 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
 
   el.addEventListener("contextmenu", (e) => e.preventDefault());
 
+  // Keyboard: Enter toggles the focused pad (a click with detail 0 is a keyboard click),
+  // arrow up/down change its velocity.
+  const focusedPad = (e: Event) => {
+    const t = e.target;
+    if (!(t instanceof HTMLElement) || !t.classList.contains("pad")) return null;
+    return { track: Number(t.dataset.track), step: Number(t.dataset.step) };
+  };
+  el.addEventListener("click", (e) => {
+    const pad = focusedPad(e);
+    if (!pad || e.detail !== 0) return;
+    const value = velAt(pad.track, pad.step) > 0 ? 0 : VEL_NORMAL;
+    store.setPattern((p) => setStep(p, pad.track, pad.step, value));
+    audition(pad.track, value);
+  });
+  el.addEventListener("keydown", (e) => {
+    const pad = focusedPad(e);
+    if (!pad || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    const cur = velAt(pad.track, pad.step);
+    if (cur <= 0) return;
+    e.preventDefault();
+    const v = Math.round(clamp(cur + (e.key === "ArrowUp" ? 0.1 : -0.1), VEL_MIN, 1) * 20) / 20;
+    store.setPattern((p) => setStep(p, pad.track, pad.step, v));
+    audition(pad.track, v);
+  });
+
   el.addEventListener("pointerdown", (e) => {
     const hit = padFrom(e);
     if (!hit || e.button !== 0) return;
@@ -207,12 +234,21 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
     const { tracks } = store.get().pattern;
     tracks.forEach((t, ti) => {
       rows[ti]!.classList.toggle("muted", t.muted);
+      mutes[ti]!.setAttribute("aria-pressed", String(t.muted));
+      const name = SOUNDS[t.sound]?.name ?? t.sound;
       t.steps.forEach((v, s) => {
         const c = cells[ti]![s]!;
         const on = v > 0;
         c.classList.toggle("on", on);
         c.style.setProperty("--v", on ? String(v) : "0");
         c.setAttribute("aria-pressed", String(on));
+        // State in the name, so the accessibility tree alone shows the whole beat.
+        c.setAttribute(
+          "aria-label",
+          on
+            ? `${name}, korak ${s + 1}, upaljeno, ${Math.round(v * 100)}%`
+            : `${name}, korak ${s + 1}, ugašeno`,
+        );
         c.title = on ? `Jačina ${Math.round(v * 100)}%. Povuci gore ili dolje za promjenu.` : "";
       });
     });
