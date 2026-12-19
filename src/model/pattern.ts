@@ -47,6 +47,8 @@ export interface Track {
   notes: number[];
   muted: boolean;
   volume: number;
+  /** Last Euclidean layout set in the circle view (see euclid.ts), if any. */
+  euclid?: { hits: number; length: number; rotate: number };
 }
 
 export interface Pattern {

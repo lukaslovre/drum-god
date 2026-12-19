@@ -18,8 +18,9 @@ Product direction (decided with the user):
   right click erases, drag up/down = velocity (808: note).
 - Fills (`src/model/fill.ts`): every N bars the last beat plays a generated variation;
   the "Fill" button above the grid sets N, dots show the bar count.
-- Next ideas: smarter beat generation, then other input views
-  (circle/euclidean, generative knobs, live playing), one at a time.
+- Views: "Grid" and "Krug" (circle, Euclidean hits/length/rotate per row) tabs above the grid.
+- Next: smarter beat generation per `docs/beat-generation.md` (researched, not built), then the
+  generative knobs view on top of it, then live playing.
 
 ## Commands
 - `npm run dev` – dev server on http://localhost:5199 (`.claude/launch.json`: "drum-god")

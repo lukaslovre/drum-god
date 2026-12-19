@@ -1,12 +1,15 @@
 import { Engine } from "./audio/engine";
 import { Store } from "./state";
+import { createCircle } from "./ui/circle";
 import { h } from "./ui/dom";
 import { createGrid } from "./ui/grid";
 import { createSoundsPanel } from "./ui/sounds-panel";
 import { createTransport } from "./ui/transport";
+import { createViews } from "./ui/views";
 import "@fontsource-variable/fredoka";
 import "./style.css";
 import "./ui/sounds-panel.css";
+import "./ui/circle.css";
 
 const store = new Store();
 const engine = new Engine({
@@ -19,7 +22,12 @@ const engine = new Engine({
 
 const transport = createTransport(store, engine);
 const grid = createGrid(store, engine);
-const sounds = createSoundsPanel(store, engine, grid.el);
+const circle = createCircle(store, engine);
+const views = createViews([
+  { id: "grid", name: "Grid", el: grid.el },
+  { id: "circle", name: "Krug", el: circle.el },
+]);
+const sounds = createSoundsPanel(store, engine, views.el);
 
 const app = document.getElementById("app")!;
 app.append(
@@ -37,7 +45,7 @@ app.append(
       ),
       transport.el,
     ),
-    grid.el,
+    views.el,
     sounds.el,
   ),
 );
@@ -66,7 +74,9 @@ window.addEventListener("keyup", (e) => {
 });
 
 const loop = () => {
-  grid.frame(engine.position());
+  const pos = engine.position();
+  grid.frame(pos);
+  circle.frame(pos);
   requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);

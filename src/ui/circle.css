@@ -1,0 +1,121 @@
+/* ---------- circle view ---------- */
+.circle-view {
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 22px;
+}
+.circle-wrap {
+  flex: 0 0 auto;
+  width: 440px;
+  height: 440px;
+}
+.circle-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ring-line {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.1);
+  stroke-width: 2;
+}
+.dot {
+  fill: rgb(255 255 255 / 0.28);
+  stroke: none;
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 80ms;
+}
+.dot:hover {
+  fill: rgb(255 255 255 / 0.7);
+}
+.dot.on {
+  fill: hsl(var(--hue) 95% calc(30% + var(--v) * 32%));
+  stroke: hsl(var(--hue) 60% 35%);
+  filter: drop-shadow(0 0 calc(var(--v) * 6px) hsl(var(--hue) 100% 62% / 0.8));
+}
+.dot:focus-visible {
+  outline: none;
+  stroke: #ffe08a;
+  stroke-width: 3;
+}
+.dot.hit {
+  animation: dot-hit 200ms ease-out;
+}
+@keyframes dot-hit {
+  0% {
+    transform: scale(1.45);
+  }
+  100% {
+    transform: none;
+  }
+}
+.ring.muted {
+  opacity: 0.35;
+}
+.arm {
+  stroke: #ff8a4c;
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px rgb(255 130 70 / 0.8));
+}
+.hub {
+  fill: #e6e9ef;
+  stroke: #a9b3c8;
+}
+.hub.playing {
+  fill: var(--play);
+  stroke: #c63a1b;
+}
+
+.euclid-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.euclid-row {
+  display: grid;
+  grid-template-columns: 112px repeat(3, 96px);
+  align-items: center;
+  gap: 14px;
+}
+.euclid-head {
+  color: rgb(255 255 255 / 0.75);
+  font-size: 13px;
+  text-align: center;
+}
+.euclid-row .sticker {
+  display: flex;
+  align-items: center;
+}
+.euclid-row.muted .sticker {
+  opacity: 0.4;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #fff;
+}
+.euclid-row .stepper .round {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 17px;
+}
+.stepper-value {
+  min-width: 22px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Row edited by hand in the grid: the numbers no longer describe it. */
+.euclid-row.manual .stepper-value {
+  opacity: 0.45;
+}

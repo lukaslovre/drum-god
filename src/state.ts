@@ -179,6 +179,7 @@ export function parseSavedState(raw: string): AppState | null {
         notes: isSteps(t.notes) ? t.notes : emptyNotes(),
         muted: Boolean(t.muted),
         volume: typeof t.volume === "number" ? t.volume : 0.9,
+        ...(t.euclid && typeof t.euclid.hits === "number" ? { euclid: t.euclid } : {}),
       });
     }
     if (upgraded.length === 0) return null;

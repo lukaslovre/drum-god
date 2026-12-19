@@ -46,10 +46,39 @@
     0 3px 0 hsl(var(--hue) 45% 45%),
     0 0 14px hsl(var(--hue) 100% 70% / 0.6);
 }
-.grid[hidden] {
+.grid[hidden],
+.views[hidden] {
   display: none;
 }
 /* Row has no hits in the beat: only its name is dimmed. */
 .sound-row.unused > .sticker {
   opacity: 0.45;
+}
+
+/* ---------- view tabs (Grid / Krug) ---------- */
+.views {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.view-tabs {
+  display: flex;
+  gap: 6px;
+}
+.view-tab {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 15px;
+  background: var(--body-lo);
+  box-shadow: inset 0 2px 3px rgb(var(--shadow) / 0.35);
+}
+.view-tab[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  background: linear-gradient(180deg, #ffffff 0%, #e8ebf2 100%);
+  box-shadow:
+    0 2px 0 #b7bfd1,
+    0 4px 6px rgb(var(--shadow) / 0.3);
 }
