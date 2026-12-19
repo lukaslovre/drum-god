@@ -88,6 +88,7 @@ function makeBass(id: string, o: OptsBass): SoundDef {
     ...base(id, "Bass", "bass", 350, o.decay + 0.15),
     choke: "bass",
     pitched: true,
+    octave: 2,
     play(ctx, out, t, vel, pitch) {
       const f = ROOT_808 * 2 * 2 ** (pitch / 12);
       const env = envGain(ctx, t, 0.75 * vel, o.decay, 0.004);

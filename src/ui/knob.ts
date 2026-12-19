@@ -5,7 +5,8 @@ export interface KnobOptions {
   min: number;
   max: number;
   /** Value on double-click. */
-  reset: number;
+  /** Value a double-click returns to. */
+  reset: () => number;
   /** Units per pixel of vertical drag. */
   perPixel: number;
   step: number;
@@ -55,7 +56,7 @@ export function createKnob(o: KnobOptions): { el: HTMLElement; render(): void } 
     cap.addEventListener("pointermove", move);
     cap.addEventListener("pointerup", up);
   });
-  el.addEventListener("dblclick", () => clampSet(o.reset));
+  el.addEventListener("dblclick", () => clampSet(o.reset()));
   el.addEventListener(
     "wheel",
     (e) => {

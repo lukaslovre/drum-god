@@ -24,6 +24,8 @@ export interface SoundDef {
   choke?: string;
   /** Responds to `pitch` (the 808): the grid edits its notes instead of velocity. */
   pitched?: boolean;
+  /** Octave of the root F, for note labels (808: 1). */
+  octave?: number;
   /** Rough length in seconds, used by tests to know how long to render. */
   length: number;
   play: VoiceFn;

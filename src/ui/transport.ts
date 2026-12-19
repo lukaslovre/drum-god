@@ -1,5 +1,5 @@
 import type { Engine } from "../audio/engine";
-import { KITS } from "../audio/kits";
+import { KITS, kitById } from "../audio/kits";
 import { newBeat } from "../model/generate";
 import { clearPattern, type Pattern } from "../model/pattern";
 import { createRng } from "../model/rng";
@@ -33,7 +33,7 @@ export function createTransport(store: Store, engine: Engine): Transport {
     label: "Tempo",
     min: BPM_MIN,
     max: BPM_MAX,
-    reset: defaults.bpm,
+    reset: () => kitById(store.get().pattern.kit).bpm,
     perPixel: 0.6,
     step: 1,
     format: (v) => String(v),
@@ -44,7 +44,7 @@ export function createTransport(store: Store, engine: Engine): Transport {
     label: "Swing",
     min: 0,
     max: 1,
-    reset: defaults.swing,
+    reset: () => kitById(store.get().pattern.kit).swing,
     perPixel: 0.006,
     step: 0.05,
     format: (v) => `${Math.round(v * 100)}%`,
@@ -56,7 +56,7 @@ export function createTransport(store: Store, engine: Engine): Transport {
     label: "Glasnoća",
     min: 0,
     max: 1,
-    reset: defaults.volume,
+    reset: () => defaults.volume,
     perPixel: 0.006,
     step: 0.05,
     format: (v) => `${Math.round(v * 100)}%`,

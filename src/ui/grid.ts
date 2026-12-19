@@ -40,9 +40,9 @@ function beatGroup(steps: HTMLElement, s: number): HTMLElement {
   return (steps.children[i] as HTMLElement | undefined) ?? steps.appendChild(h("div", { class: "beat" }));
 }
 
-/** Note label: the 808 root is F1, so semitone 0 = "F1", 12 = "F2". */
-function noteLabel(semitones: number): string {
-  return `${noteName(semitones)}${1 + Math.floor((semitones + 5) / 12)}`;
+/** Note label from the sound's root F: on the 808 (F1) semitone 0 = "F1", 12 = "F2". */
+function noteLabel(semitones: number, octave = 1): string {
+  return `${noteName(semitones)}${octave + Math.floor((semitones + 5) / 12)}`;
 }
 
 /** Index of the scale note closest to `semitones`. */
@@ -233,7 +233,7 @@ export function createGrid(
         store.setPattern((p) => setNote(p, track, step, note), undoable);
         audition(track, velAt(track, step), step);
       }
-      return noteLabel(note);
+      return noteLabel(note, soundAt(track).octave);
     }
     const v = Math.round(clamp(g.start + dy / VEL_DRAG_RANGE, VEL_MIN, 1) * 20) / 20;
     store.setPattern((p) => setStep(p, track, step, v), undoable);
@@ -362,7 +362,7 @@ export function createGrid(
         const c = cells[ti]![s]!;
         const on = v > 0;
         const roll = on ? (t.rolls[s] ?? 1) : 1;
-        const note = sound?.pitched && on ? noteLabel(t.notes[s] ?? 0) : "";
+        const note = sound?.pitched && on ? noteLabel(t.notes[s] ?? 0, sound.octave) : "";
         c.classList.toggle("on", on);
         c.classList.toggle("rolled", roll > 1);
         // The 808 is a bass: one brightness, the label shows the note.

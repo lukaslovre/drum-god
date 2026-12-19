@@ -120,10 +120,10 @@ export function createKeys(store: Store, engine: Engine, menu: SoundMenu): { el:
     title: "Note koje sviraš sjedaju točno na ritam",
     onclick: () => store.setSnap(!store.get().snap),
   });
-  const head = h("div", { class: "keys-head" });
+  const head = h("div", { class: "melody-head" });
   const el = h(
     "section",
-    { class: "keys", "aria-label": "Melodija" },
+    { class: "melody", "aria-label": "Melodija" },
     head,
     h("div", { class: "lkey-rows" }, ...rows),
   );
@@ -140,7 +140,7 @@ export function createKeys(store: Store, engine: Engine, menu: SoundMenu): { el:
       shown = key;
       const src = source();
       head.replaceChildren(
-        h("h2", { class: "keys-title" }, "Melodija"),
+        h("h2", { class: "melody-title" }, "Melodija"),
         menu.button(src, `Melodija: ${src.name}, promijeni zvuk`),
         snap,
       );
