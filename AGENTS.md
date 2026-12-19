@@ -33,5 +33,6 @@ Product direction (decided with the user):
 ## Design and copy
 - Look: blue molded-plastic toy on a pink table, Fredoka, pads are plastic keys
   that light in the instrument's color. Keep new UI in that world.
+- Desktop only: no mobile layout work.
 - Interactions should be discoverable on the control itself; no help text bars.
 - UI copy is Croatian, short, plain. Instrument names stay English (as in FL Studio).
