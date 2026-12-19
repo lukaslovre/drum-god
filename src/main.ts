@@ -1,4 +1,5 @@
 import { Engine } from "./audio/engine";
+import { loadSamples } from "./audio/samples";
 import { Store } from "./state";
 import { createCircle } from "./ui/circle";
 import { h } from "./ui/dom";
@@ -13,6 +14,9 @@ import "./ui/views.css";
 import "./ui/sound-menu.css";
 import "./ui/keys.css";
 import "./ui/circle.css";
+
+// Recorded samples first (if this machine has them): saved beats may use them.
+await loadSamples();
 
 const store = new Store();
 const engine = new Engine({

@@ -20,6 +20,8 @@ product, the codebase is fully the agent's. Talk to the user in Croatian.
 - `npm run dev`: dev server on http://localhost:5199 (`.claude/launch.json`: "drum-god")
 - `npm run check`: typecheck, Biome lint/format check, tests. Run after every change.
 - `npm run fix`: Biome auto-format and safe fixes.
+- `node scripts/curate-samples.ts`: rebuild the local sample kits (`samples/`, gitignored, never
+  commit it) from the downloaded packs; see `docs/samples.md`.
 
 ## Layout
 - `src/model/`: pure logic (patterns, generator, timing), no audio or DOM

@@ -14,6 +14,8 @@ import type { SoundDef } from "./sounds/types";
 export interface Variant {
   label: string;
   sound: SoundDef;
+  /** A recorded sample (see audio/samples.ts) rather than a synthesized recipe. */
+  sample?: boolean;
 }
 
 export interface KitDef {
@@ -23,6 +25,10 @@ export interface KitDef {
   swing: number;
   /** One slot per row; each offers variants, the first is the default. */
   slots: Variant[][];
+  /** Row names (as in the variant records and samples/kits/kits.json). */
+  rows: string[];
+  /** Each row's original default sound: track id and groove key, also once samples go first. */
+  ids: string[];
   /** Melody sounds for live playing; the first is the default. */
   leads: Variant[];
   groove: Record<string, string>;
@@ -36,6 +42,8 @@ const TRAP: KitDef = {
   bpm: 140,
   swing: 0,
   slots: Object.values(TRAP_VARIANTS),
+  rows: Object.keys(TRAP_VARIANTS),
+  ids: Object.values(TRAP_VARIANTS).map((v) => v[0]!.sound.id),
   leads: TRAP_LEADS,
   groove: {
     "trap.808.a": "x------o--o-----",
@@ -58,6 +66,8 @@ const BOOMBAP: KitDef = {
   bpm: 90,
   swing: 0.32,
   slots: Object.values(BOOMBAP_VARIANTS),
+  rows: Object.keys(BOOMBAP_VARIANTS),
+  ids: Object.values(BOOMBAP_VARIANTS).map((v) => v[0]!.sound.id),
   leads: BOOMBAP_LEADS,
   groove: {
     "bb.bass.a": "x------o-o------",
@@ -111,10 +121,12 @@ export function slotVariants(kitId: string, index: number): Variant[] {
   const kit = kitById(kitId);
   const own = kit.slots[index] ?? [];
   const kind = own[0] ? category(own[0].sound) : "";
+  // With samples in the row, borrow only other kits' samples: the list stays short.
+  const onlySamples = own.some((v) => v.sample);
   const borrowed = KITS.filter((k) => k.id !== kit.id).flatMap((k) =>
     k.slots
       .flat()
-      .filter((v) => category(v.sound) === kind)
+      .filter((v) => category(v.sound) === kind && (!onlySamples || v.sample))
       .map((v) => ({
         label: k.slots.some((s) => s.length > 1) ? `${v.label} (${k.name})` : `${v.sound.name} (${k.name})`,
         sound: v.sound,
@@ -135,16 +147,19 @@ export function leadVariants(kitId: string): Variant[] {
 }
 
 export function kitTracks(kit: KitDef): Track[] {
-  return kit.slots
-    .map((variants) => variants[0]!.sound)
-    .map((sound) => ({
-      id: sound.id,
+  return kit.slots.map((variants, i) => {
+    const sound = variants[0]!.sound;
+    // Grooves are keyed by the row's original sound, so they still apply when a sample leads the row.
+    const key = kit.ids[i]!;
+    return {
+      id: key,
       sound: sound.id,
       role: sound.role,
-      steps: parseSteps(kit.groove[sound.id] ?? ""),
-      rolls: fromMap(emptyRolls(), kit.rolls?.[sound.id]),
-      notes: fromMap(emptyNotes(), kit.notes?.[sound.id]),
+      steps: parseSteps(kit.groove[key] ?? ""),
+      rolls: fromMap(emptyRolls(), kit.rolls?.[key]),
+      notes: fromMap(emptyNotes(), kit.notes?.[key]),
       muted: false,
       volume: 0.9,
-    }));
+    };
+  });
 }

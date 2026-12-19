@@ -67,12 +67,16 @@ row. Use the 488 hip-hop essentials pack if some row is missing.
 - **Freesound in general**: the CC0 trap and boom bap results are mostly loops or one-off
   uploads. Only the two packs above looked like real kits.
 
-## Next steps (when the user wants them)
-1. The user downloads the packs: SampleRadar and Freesound need a free account, and the
-   account is the user's to create.
-2. Unpack them into a gitignored folder (e.g. `samples/`) and add it to `.gitignore` before
-   any file lands there.
-3. The agent picks 2 to 4 candidates per row, measures them (length, peak, loudness, as in
-   `tests/report.test.ts`) and trims them. The user picks by ear.
-4. Keep a `samples/CREDITS.md` with the source and license per file (required for the CC-BY
-   sounds).
+## Built (2026-12-19)
+- The three SampleRadar packs (trap 300, 808 weight 105, '90s hip-hop 537) are downloaded and
+  unpacked into `samples/raw/` (gitignored). Direct links, no account:
+  `https://cdn.mos.musicradar.com/audio/samples/musicradar-trap-samples.zip`,
+  `https://cdn.mos.musicradar.com/audio/samples/musicradar-808-weight-samples.zip`,
+  `https://cdn.mos.musicradar.com/musicradar-90s-hip-hop-samples.zip`.
+- `node scripts/curate-samples.ts` copies the picks into `samples/kits/` and writes
+  `samples/kits/kits.json` (level per sound, 808 pitch, bass multis per note). Change the picks there.
+- `node scripts/analyze-samples.ts <folder> [--pitch]` measures candidates.
+- 808s: only ones with a steady pitch (most in the pack glide and can't be tuned). Boom Bap bass
+  uses the packs' chromatic multis (C1-C3), so every note is a real recording.
+- The app loads them at start (`src/audio/samples.ts`); `tests/samples.test.ts` checks them
+  when they are present (level, decay, velocity, tuning).
