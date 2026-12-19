@@ -17,6 +17,12 @@ export interface KnobOptions {
 /** Rotary knob: drag up/down, scroll, arrow keys, double-click to reset. */
 export function createKnob(o: KnobOptions): { el: HTMLElement; render(): void } {
   const cap = h("div", { class: "knob-cap" }, h("span", { class: "knob-mark" }));
+  // Scale ticks printed around the knob, from -135deg to +135deg.
+  const dial = h("div", { class: "knob-dial" });
+  for (let i = 0; i <= 10; i++) {
+    dial.append(h("span", { class: "knob-tick", style: `--a:${-135 + i * 27}deg` }));
+  }
+  dial.append(cap);
   const value = h("span", { class: "knob-value" });
   const el = h(
     "div",
@@ -28,7 +34,7 @@ export function createKnob(o: KnobOptions): { el: HTMLElement; render(): void } 
       "aria-valuemin": o.min,
       "aria-valuemax": o.max,
     },
-    cap,
+    dial,
     h("span", { class: "knob-label" }, o.label),
     value,
   );

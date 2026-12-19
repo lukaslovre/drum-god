@@ -21,6 +21,12 @@ type Gesture =
  * Step grid ("view" #1). Reads and writes only the shared pattern,
  * so other views (circle, generator...) can sit next to it later.
  */
+/** Steps are laid out in 4 groups of 4 (one per beat); returns the group for step s, creating it if needed. */
+function beatGroup(steps: HTMLElement, s: number): HTMLElement {
+  const i = Math.floor(s / 4);
+  return (steps.children[i] as HTMLElement | undefined) ?? steps.appendChild(h("div", { class: "beat" }));
+}
+
 export function createGrid(store: Store, engine: Engine): { el: HTMLElement; frame(step: number): void } {
   const leds: HTMLElement[] = [];
   const ledRow = h(
@@ -33,7 +39,7 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
   for (let s = 0; s < STEP_COUNT; s++) {
     const led = h("span", { class: `led${s % 4 === 0 ? " beat" : ""}` });
     leds.push(led);
-    ledRow.lastElementChild!.append(led);
+    beatGroup(ledRow.lastElementChild as HTMLElement, s).append(led);
   }
 
   const el = h("div", { class: "grid" }, ledRow);
@@ -95,7 +101,7 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
         "aria-label": `${sound.name}, korak ${s + 1}`,
       });
       rowCells.push(c);
-      steps.append(c);
+      beatGroup(steps, s).append(c);
     }
     cells.push(rowCells);
     const row = h(
@@ -108,6 +114,19 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
     rows.push(row);
     el.append(row);
   }
+
+  // Shows the velocity while dragging it, just above the pad.
+  const bubble = h("div", { class: "vel-bubble", "aria-hidden": "true" });
+  bubble.hidden = true;
+  document.body.append(bubble);
+  const showBubble = (track: number, step: number, v: number) => {
+    const r = cells[track]![step]!.getBoundingClientRect();
+    bubble.textContent = `${Math.round(v * 100)}%`;
+    bubble.style.left = `${r.left + r.width / 2}px`;
+    bubble.style.top = `${r.top - 8}px`;
+    bubble.style.setProperty("--hue", String(SOUNDS[trackAt(track).sound]!.hue));
+    bubble.hidden = false;
+  };
 
   const padFrom = (e: PointerEvent) => {
     const target = document.elementFromPoint(e.clientX, e.clientY);
@@ -145,25 +164,28 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
   });
 
   window.addEventListener("pointermove", (e) => {
-    const g = gesture;
+    let g = gesture;
     if (!g) return;
     const hit = padFrom(e);
     if (g.kind === "pending") {
       if (hit && hit.track === g.track && hit.step !== g.step) {
         // Dragged sideways off an active pad: erase along the row.
-        store.setPattern((p) => setStep(p, g.track, g.step, 0), false);
-        gesture = { kind: "paint", track: g.track, last: g.step, value: 0 };
-        paintRange(g.track, g.step, hit.step, 0);
-        gesture.last = hit.step;
-      } else if (Math.abs(e.clientY - g.startY) > 5) {
-        gesture = { ...g, kind: "velocity" };
-        el.classList.add("adjusting");
+        const { track, step } = g;
+        store.setPattern((p) => setStep(p, track, step, 0), false);
+        gesture = { kind: "paint", track, last: hit.step, value: 0 };
+        paintRange(track, step, hit.step, 0);
+        return;
       }
-      return;
+      if (Math.abs(e.clientY - g.startY) <= 5) return;
+      g = { ...g, kind: "velocity" };
+      gesture = g;
+      el.classList.add("adjusting");
     }
     if (g.kind === "velocity") {
-      const v = clamp(g.startVel + (g.startY - e.clientY) / VEL_DRAG_RANGE, VEL_MIN, 1);
-      store.setPattern((p) => setStep(p, g.track, g.step, Math.round(v * 20) / 20), false);
+      const { track, step } = g;
+      const v = Math.round(clamp(g.startVel + (g.startY - e.clientY) / VEL_DRAG_RANGE, VEL_MIN, 1) * 20) / 20;
+      store.setPattern((p) => setStep(p, track, step, v), false);
+      showBubble(track, step, v);
       return;
     }
     if (!hit || hit.track !== g.track || hit.step === g.last) return;
@@ -175,6 +197,7 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
     const g = gesture;
     gesture = null;
     el.classList.remove("adjusting");
+    bubble.hidden = true;
     if (g?.kind === "pending") store.setPattern((p) => setStep(p, g.track, g.step, 0), false);
     if (g?.kind === "velocity") audition(g.track, velAt(g.track, g.step));
     if (g) store.endGesture();
@@ -190,6 +213,7 @@ export function createGrid(store: Store, engine: Engine): { el: HTMLElement; fra
         c.classList.toggle("on", on);
         c.style.setProperty("--v", on ? String(v) : "0");
         c.setAttribute("aria-pressed", String(on));
+        c.title = on ? `Jačina ${Math.round(v * 100)}%. Povuci gore ili dolje za promjenu.` : "";
       });
     });
   };
