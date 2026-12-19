@@ -98,7 +98,7 @@ export function createTransport(store: Store, engine: Engine): Transport {
       "div",
       { class: "keys" },
       key("Novi beat", "Novi beat (R)", random, "big"),
-      key("Očisti", "Obriši sve udarce", () => store.setPattern(clearPattern)),
+      key("Očisti", "Očisti sve udarce", () => store.setPattern(clearPattern)),
       h("div", { class: "history" }, undo, redo),
     ),
   );

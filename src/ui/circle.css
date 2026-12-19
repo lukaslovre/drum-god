@@ -28,8 +28,10 @@
   transform-origin: center;
   transition: fill 80ms;
 }
-.dot:hover {
-  fill: rgb(255 255 255 / 0.7);
+@media (hover: hover) {
+  .dot:hover {
+    fill: rgb(255 255 255 / 0.7);
+  }
 }
 .dot.on {
   fill: hsl(var(--hue) 95% calc(30% + var(--v) * 32%));
@@ -38,7 +40,7 @@
 }
 .dot:focus-visible {
   outline: none;
-  stroke: #ffe08a;
+  stroke: var(--focus);
   stroke-width: 3;
 }
 .dot.hit {
@@ -52,6 +54,16 @@
     transform: none;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .dot.hit {
+    animation-name: dot-hit-still;
+  }
+}
+@keyframes dot-hit-still {
+  0% {
+    fill: #fff;
+  }
+}
 .ring.muted {
   opacity: 0.35;
 }
@@ -62,8 +74,8 @@
   filter: drop-shadow(0 0 4px rgb(255 130 70 / 0.8));
 }
 .hub {
-  fill: #e6e9ef;
-  stroke: #a9b3c8;
+  fill: var(--pad);
+  stroke: var(--pad-edge);
 }
 .hub.playing {
   fill: var(--play);
@@ -83,7 +95,7 @@
   gap: 14px;
 }
 .euclid-head {
-  color: rgb(255 255 255 / 0.75);
+  color: rgb(255 255 255 / 0.9);
   font-size: 13px;
   text-align: center;
 }

@@ -19,9 +19,13 @@
   opacity: 0.45;
   transition: opacity 120ms;
 }
-.sticker:hover .sticker-caret,
 .sticker[aria-expanded="true"] .sticker-caret {
   opacity: 0.9;
+}
+@media (hover: hover) {
+  .sticker:hover .sticker-caret {
+    opacity: 0.9;
+  }
 }
 .dd-list.sound-menu {
   position: absolute;

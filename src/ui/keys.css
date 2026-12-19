@@ -60,7 +60,7 @@
   background: linear-gradient(180deg, var(--pad-hi) 0%, var(--pad) 50%, var(--pad-lo) 100%);
   box-shadow:
     inset 0 1px 0 #fff,
-    0 2px 0 #a9b3c8,
+    0 2px 0 var(--pad-edge),
     0 4px 7px rgb(var(--shadow) / 0.4);
   transition:
     transform 50ms,
@@ -74,7 +74,7 @@
 }
 .lkey-note {
   font-size: 11px;
-  opacity: 0.55;
+  opacity: 0.7;
   line-height: 1;
 }
 .lkey.down {
