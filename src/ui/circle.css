@@ -3,12 +3,12 @@
   flex-direction: row;
   align-items: center;
   gap: 24px;
-  padding: 18px 22px;
+  padding: 12px 22px;
 }
 .circle-wrap {
   flex: 0 0 auto;
-  width: 440px;
-  height: 440px;
+  width: 380px;
+  height: 380px;
 }
 .circle-svg {
   width: 100%;

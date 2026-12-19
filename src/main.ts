@@ -72,6 +72,37 @@ window.addEventListener("keyup", (e) => {
   if (e.code === "Space") e.preventDefault();
 });
 
+/**
+ * Scale the whole device to the window: smaller laptops shrink it, big screens
+ * grow it (up to MAX_ZOOM). The layout itself never changes.
+ */
+const MAX_ZOOM = 1.35;
+const MARGIN = 32;
+const device = app.firstElementChild as HTMLElement;
+const fitToWindow = () => {
+  device.style.zoom = "1";
+  // Size for the tallest view, so switching Grid/Krug doesn't resize the device.
+  const views = [grid.el, circle.el];
+  const wasHidden = views.map((v) => v.hidden);
+  let width = 0;
+  let height = 0;
+  for (const view of views) {
+    for (const v of views) v.hidden = v !== view;
+    const r = device.getBoundingClientRect();
+    width = Math.max(width, r.width);
+    height = Math.max(height, r.height);
+  }
+  views.forEach((v, i) => {
+    v.hidden = wasHidden[i]!;
+  });
+  const zoom = Math.min((innerWidth - MARGIN * 2) / width, (innerHeight - MARGIN * 2) / height, MAX_ZOOM);
+  device.style.zoom = String(Math.max(zoom, 0.5));
+};
+fitToWindow();
+window.addEventListener("resize", fitToWindow);
+// The font changes text sizes once it loads.
+void document.fonts.ready.then(fitToWindow);
+
 const loop = () => {
   const pos = engine.position();
   grid.frame(pos);
