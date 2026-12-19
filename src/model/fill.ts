@@ -11,7 +11,7 @@ type Move = (t: Track, rng: Rng) => Track | null;
 
 const isSnare = (r: Role) => r === "snare" || r === "trapsnare" || r === "clap" || r === "trapclap";
 const isHat = (r: Role) => r === "hat" || r === "traphat";
-const isLow = (r: Role) => r === "kick" || r === "trapkick" || r === "bass808";
+const isLow = (r: Role) => r === "kick" || r === "trapkick" || r === "bass808" || r === "bass";
 const isTom = (r: Role) => r === "tom" || r === "perc";
 
 function edit(t: Track, fn: (steps: number[], rolls: number[], notes: number[]) => void): Track {

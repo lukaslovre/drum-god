@@ -1,6 +1,6 @@
 import type { Track } from "../model/pattern";
 import { emptyNotes, emptyRolls, STEP_COUNT } from "../model/pattern";
-import { CLASSIC_SOUNDS } from "./sounds/classic";
+import { BOOMBAP_VARIANTS } from "./sounds/boombap";
 import { TRAP_VARIANTS } from "./sounds/trap";
 import type { SoundDef } from "./sounds/types";
 
@@ -47,22 +47,27 @@ const TRAP: KitDef = {
   notes: { "trap.808.a": { 7: 0, 10: 3 } },
 };
 
-const CLASSIC: KitDef = {
-  id: "classic",
-  name: "Klasik",
-  bpm: 96,
-  swing: 0.15,
-  slots: CLASSIC_SOUNDS.map((sound) => [{ label: "osnovni", sound }]),
+/** 90s boom bap: backbeat on 2 and 4, swung 16ths (MPC 58 %), bassline under the kick. */
+const BOOMBAP: KitDef = {
+  id: "boombap",
+  name: "Boom Bap",
+  bpm: 90,
+  swing: 0.32,
+  slots: Object.values(BOOMBAP_VARIANTS),
   groove: {
-    kick: "x---------o-----",
-    snare: "----x-------x---",
-    clap: "------------o---",
-    hat: "o-.-o-.-o-.-o-o.",
-    openhat: "--------------o-",
+    "bb.bass.a": "x------o-o------",
+    "bb.kick.a": "x------o-o------",
+    "bb.snare.a": "----x--.-.--x---",
+    "bb.clap.a": "----------------",
+    "bb.hat.a": "x.o.x.o.x.-.x.o.",
+    "bb.openhat.a": "----------o-----",
+    "bb.rim.a": "----------------",
+    "bb.shaker.a": "----------------",
   },
+  notes: { "bb.bass.a": { 7: 10, 9: 7 } },
 };
 
-export const KITS: KitDef[] = [TRAP, CLASSIC];
+export const KITS: KitDef[] = [TRAP, BOOMBAP];
 export const DEFAULT_KIT = TRAP;
 
 export function kitById(id: string): KitDef {
@@ -83,7 +88,8 @@ function fromMap(base: number[], map: Record<number, number> | undefined): numbe
 function category(sound: SoundDef): string {
   const byName: Record<string, string> = {
     Kick: "kick",
-    "808": "808",
+    "808": "bass",
+    Bass: "bass",
     Snare: "snare",
     Clap: "clap",
     Hat: "hat",

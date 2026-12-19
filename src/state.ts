@@ -184,7 +184,7 @@ export function parseSavedState(raw: string): AppState | null {
     }
     if (upgraded.length === 0) return null;
     return {
-      pattern: { kit: s.pattern?.kit ?? "classic", tracks: upgraded },
+      pattern: { kit: s.pattern?.kit ?? DEFAULT_KIT.id, tracks: upgraded },
       bpm: s.bpm,
       swing: s.swing,
       volume: typeof s.volume === "number" ? s.volume : 0.9,

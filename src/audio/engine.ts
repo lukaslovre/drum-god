@@ -2,7 +2,7 @@ import { FILL_START, isFillBar, makeFill } from "../model/fill";
 import { stepHits } from "../model/hits";
 import type { Pattern } from "../model/pattern";
 import { createRng } from "../model/rng";
-import { stepDuration } from "../model/timing";
+import { swungStepLength } from "../model/timing";
 import { createMasterBus } from "./bus";
 import { StepClock } from "./clock";
 import { SOUNDS } from "./sounds/index";
@@ -108,7 +108,8 @@ export class Engine {
     this.visualQueue = [];
     const tick = () => {
       const live = this.src.pattern();
-      const dur = stepDuration(this.src.bpm());
+      const bpm = this.src.bpm();
+      const swing = this.src.swing();
       this.applyVolume();
       for (const { step, bar, time } of this.clock.pump(ctx.currentTime)) {
         const fillBar = isFillBar(bar, this.src.fillEvery());
@@ -117,7 +118,7 @@ export class Engine {
         if (step === 0) this.fill = null;
         const pattern = fillBar && step >= FILL_START && this.fill ? this.fill : live;
         for (const t of pattern.tracks) {
-          for (const hit of stepHits(t, step, dur)) {
+          for (const hit of stepHits(t, step, swungStepLength(step, bpm, swing))) {
             this.trigger(t.sound, t.id, t.volume, time + hit.offset, hit.velocity, hit.pitch);
           }
         }

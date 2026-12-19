@@ -51,6 +51,7 @@ const DENSITY_SCALE: Record<Group, number> = {
   hat: 1.15,
   openhat: 0.7,
   perc: 0.85,
+  shaker: 1,
 };
 
 const pick = <T>(rng: Rng, xs: readonly T[]): T => xs[Math.floor(rng() * xs.length)]!;
@@ -121,7 +122,7 @@ function bassFrom(kick: boolean[], style: Style, rng: Rng, knobs: Knobs): TrackC
     if (drop.length) c.steps[pick(rng, drop)] = 0;
   }
   if (rng() < knobs.energy * 0.6) {
-    const after = style.snareAnchor[0] ?? 8;
+    const after = style.snareAnchor.at(-1) ?? 8;
     const gaps = Array.from({ length: STEP_COUNT }, (_, i) => i).filter((i) => i > after && !kick[i]);
     if (gaps.length) c.steps[pick(rng, gaps)] = 0.8;
   }
@@ -139,16 +140,32 @@ function bassFrom(kick: boolean[], style: Style, rng: Rng, knobs: Knobs): TrackC
 }
 
 function hatRolls(steps: number[], style: Style, rng: Rng, knobs: Knobs): number[] {
-  const max = 3 + (knobs.chaos > 0.6 ? 1 : 0);
+  const { max: base, sizes, stray } = style.rolls;
+  // Chaos allows one more, but a style that rolls once stays at once.
+  const max = base + (base > 1 && knobs.chaos > 0.6 ? 1 : 0);
+  // The biggest roll (64ths) only at high energy.
+  const allowed = sizes.length > 1 && knobs.energy <= 0.7 ? sizes.slice(0, -1) : sizes;
   let count = 0;
   return steps.map((v, i) => {
     const slot = style.rollSlots[i] ?? 0;
-    const chance = slot * (0.3 + knobs.energy * 0.6) + knobs.chaos * 0.08;
+    const chance = slot * (0.3 + knobs.energy * 0.6) + knobs.chaos * stray;
     const roll = rng() < chance;
-    const size = knobs.energy > 0.7 && rng() < 0.5 ? 4 : rng() < 0.5 ? 2 : 3;
+    const size = pick(rng, allowed);
     if (v <= 0 || !roll || count >= max) return 1;
     count++;
     return size;
+  });
+}
+
+/** Shape velocities by the style's accent map, with a small per-hit variation so it sounds played. */
+function accent(steps: number[], style: Style, group: Group, rng: Rng, anchors: number[]): number[] {
+  const map = style.accents?.[group];
+  if (!map) return steps;
+  const levels = parseLevels(map);
+  return steps.map((v, i) => {
+    const wobble = (rng() - 0.5) * 0.12; // always drawn, like the noise in place()
+    if (v <= 0 || anchors.includes(i)) return v;
+    return clamp(v * (0.55 + 0.45 * levels[i]!) + wobble, 0.2, 1);
   });
 }
 
@@ -166,22 +183,40 @@ function trackContent(
   const levels = levelsFor(style, group, track, rng, wild);
   const snareSteps = new Set(style.snareAnchor);
   switch (group) {
-    case "snare":
+    case "snare": {
       c.steps = place(levels, rng, knobs, group, style.snareAnchor);
+      const { ghost } = style;
+      // Off the backbeat the snare whispers: quiet ghost notes, not extra backbeats.
+      if (ghost)
+        c.steps = limit(
+          c.steps.map((v, i) => (v > 0 && !snareSteps.has(i) ? ghost.velocity : v)),
+          style.snareAnchor.length + ghost.max,
+        );
       break;
+    }
     case "clap":
       c.steps = place(levels, rng, knobs, group, style.snareAnchor).map((v) => v * 0.9);
       break;
     case "kick":
-      c.steps = breakRuns(
-        place(levels, rng, knobs, group, style.kickAnchor).map((v, i) => (snareSteps.has(i) ? 0 : v)),
+      c.steps = accent(
+        breakRuns(
+          place(levels, rng, knobs, group, style.kickAnchor).map((v, i) => (snareSteps.has(i) ? 0 : v)),
+        ),
+        style,
+        group,
+        rng,
+        style.kickAnchor,
       );
       break;
     case "bass":
       return bassFrom(ctx.kick, style, rng, knobs);
     case "hat":
-      c.steps = place(levels, rng, knobs, group);
+      c.steps = accent(place(levels, rng, knobs, group), style, group, rng, []);
       c.rolls = hatRolls(c.steps, style, rng, knobs);
+      break;
+    case "shaker":
+      // Keeps time: no masks, no limit.
+      c.steps = accent(place(levels, rng, knobs, group), style, group, rng, []);
       break;
     case "openhat":
       // At most two, and never where the closed hat rolls.
@@ -200,7 +235,7 @@ function trackContent(
   return c;
 }
 
-const ORDER: Group[] = ["snare", "clap", "kick", "bass", "hat", "openhat", "perc"];
+const ORDER: Group[] = ["snare", "clap", "kick", "bass", "hat", "shaker", "openhat", "perc"];
 const ALWAYS: Group[] = ["kick", "bass", "snare", "hat"];
 
 const kickOf = (tracks: Track[]): boolean[] =>

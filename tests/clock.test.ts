@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { StepClock } from "../src/audio/clock";
-import { stepDuration } from "../src/model/timing";
+import { stepHits } from "../src/model/hits";
+import { createKitPattern } from "../src/model/presets";
+import { stepDuration, swingOffset, swungStepLength } from "../src/model/timing";
 
 function collect(bpm: number, swing: number, seconds: number) {
   const clock = new StepClock(
@@ -50,5 +52,26 @@ describe("StepClock", () => {
     const first = clock.pump(0);
     expect(first.length).toBeGreaterThan(0);
     for (const s of first) expect(s.time).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("rolls with swing", () => {
+  it("a roll on a swung off-step ends before the next step starts", () => {
+    const bpm = 90;
+    const swing = 0.5;
+    const track = {
+      ...createKitPattern("boombap").tracks[4]!,
+      steps: Array(16).fill(1),
+      rolls: Array(16).fill(4),
+    };
+    for (const step of [1, 2]) {
+      const start = step * stepDuration(bpm) + swingOffset(step, bpm, swing);
+      const next = (step + 1) * stepDuration(bpm) + swingOffset(step + 1, bpm, swing);
+      const hits = stepHits(track, step, swungStepLength(step, bpm, swing));
+      const last = start + hits.at(-1)!.offset;
+      const gap = next - last;
+      // Every sub-hit gets the same share of the step it really has.
+      expect(gap).toBeCloseTo(hits[1]!.offset, 6);
+    }
   });
 });

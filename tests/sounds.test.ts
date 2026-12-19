@@ -36,8 +36,8 @@ describe("every kit sound", () => {
   });
 
   it("kick is dark, hat is bright", async () => {
-    const kick = stats((await renderSound("kick")).data, 0, SR * 0.3);
-    const hat = stats((await renderSound("hat")).data, 0, SR * 0.05);
+    const kick = stats((await renderSound("bb.kick.a")).data, 0, SR * 0.3);
+    const hat = stats((await renderSound("bb.hat.a")).data, 0, SR * 0.05);
     expect(kick.zcr).toBeLessThan(700);
     expect(hat.zcr).toBeGreaterThan(5000);
   });
@@ -61,7 +61,7 @@ describe("full mix", () => {
   });
 
   it("closed hat chokes the open hat", async () => {
-    const base = createKitPattern("classic");
+    const base = createKitPattern("boombap");
     const only = (ids: Record<string, number[]>) => ({
       ...base,
       tracks: base.tracks.map((t) => ({
@@ -76,8 +76,8 @@ describe("full mix", () => {
       // window just after the closed hat (step 1 = 0.125s) has finished
       return stats(d, Math.floor(0.22 * SR), Math.floor(0.3 * SR)).rms;
     };
-    const open = await renderTail(only({ openhat: [0] }));
-    const choked = await renderTail(only({ openhat: [0], hat: [1] }));
+    const open = await renderTail(only({ "bb.openhat.a": [0] }));
+    const choked = await renderTail(only({ "bb.openhat.a": [0], "bb.hat.a": [1] }));
     expect(choked).toBeLessThan(open * 0.3);
   });
 });

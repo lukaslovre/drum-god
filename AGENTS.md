@@ -10,8 +10,9 @@ Product direction (decided with the user):
   generator views are planned so the user can compare. All views edit the same
   `Pattern`, so a view is just UI.
 - The user listens to trap/rap: Trap is the default kit (808 with notes, hat rolls,
-  half-time snare). Kits live in `src/audio/kits.ts`; sounds are synthesized recipes
-  in `src/audio/sounds/`. Later: sound packs mixing recipes and sample files.
+  half-time snare). Second kit: Boom Bap (swung 16ths, backbeat on 2 and 4, ghost snares,
+  bassline instead of 808; `docs/boom-bap.md`). Kits live in `src/audio/kits.ts`; sounds are
+  synthesized recipes in `src/audio/sounds/`. Later: sound packs mixing recipes and sample files.
 - Each kit row offers sound variants (`slots` in `kits.ts`), plus same-kind sounds from
   other kits; clicking a row's name sticker (Grid and Krug) opens them (`src/ui/sound-menu.ts`).
 - Pad gestures follow FL Studio: left click draws (click an active pad = cycle roll),
@@ -19,11 +20,11 @@ Product direction (decided with the user):
 - Fills (`src/model/fill.ts`): every N bars the last beat plays a generated variation;
   the "Fill" button above the grid sets N, dots show the bar count.
 - Views: "Grid" and "Krug" (circle, Euclidean hits/length/rotate per row) tabs above the grid.
-- "Novi beat" (`src/model/generate.ts`) is style-driven: few hard rules (kick on 1, snare on 3,
-  808 follows the kick), level maps per role in `src/model/styles.ts`, noise scaled by chaos, and it
-  picks the candidate most unlike recent beats. 1/3 of beats ignore the maps ("wild"). The user wants
-  explorable over safe. Only Trap has a style; a new genre (boom bap next) = a new `Style`, kits
-  without one use the simple old generator. Background: `docs/beat-generation.md`.
+- "Novi beat" (`src/model/generate.ts`) is style-driven: few hard rules (kick on 1, snare on its
+  anchors, bass follows the kick), level maps per role in `src/model/styles.ts`, noise scaled by
+  chaos, and it picks the candidate most unlike recent beats. 1/3 of beats ignore the maps ("wild").
+  The user wants explorable over safe. A new genre = a kit plus a `Style`. Novi beat never changes
+  tempo or swing (decided with the user). Background: `docs/beat-generation.md`.
 - Next: generative knobs view (density/chaos/syncopation/energy are `Knobs` in generate.ts), then
   live playing.
 

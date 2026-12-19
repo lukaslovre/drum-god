@@ -13,7 +13,7 @@ import {
 import { createKitPattern } from "../src/model/presets";
 import { createRng } from "../src/model/rng";
 
-const base = () => createKitPattern("classic");
+const base = () => createKitPattern("boombap");
 
 describe("pattern editing", () => {
   it("toggle turns a step on and back off", () => {

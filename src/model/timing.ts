@@ -12,6 +12,16 @@ export function swingOffset(stepIndex: number, bpm: number, swing: number): numb
   return clamp(swing, 0, 1) * 0.5 * stepDuration(bpm);
 }
 
+/**
+ * How long a step really lasts with swing: the even step stretches by what
+ * the odd step after it is pushed late, and the odd step shrinks by as much.
+ * Rolls split this length, so their last hit lands before the next step.
+ */
+export function swungStepLength(stepIndex: number, bpm: number, swing: number): number {
+  const shift = clamp(swing, 0, 1) * 0.5;
+  return stepDuration(bpm) * (stepIndex % 2 === 0 ? 1 + shift : 1 - shift);
+}
+
 export function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }

@@ -1,7 +1,7 @@
 import { stepHits } from "../model/hits";
 import type { Pattern } from "../model/pattern";
 import { STEP_COUNT } from "../model/pattern";
-import { stepDuration, swingOffset } from "../model/timing";
+import { stepDuration, swingOffset, swungStepLength } from "../model/timing";
 import { createMasterBus } from "./bus";
 import { SOUNDS } from "./sounds/index";
 import type { VoiceHandle } from "./sounds/types";
@@ -36,7 +36,7 @@ export function schedulePattern(
     for (const t of pattern.tracks) {
       const sound = SOUNDS[t.sound];
       if (!sound) continue;
-      for (const hit of stepHits(t, step, dur)) {
+      for (const hit of stepHits(t, step, swungStepLength(step, bpm, swing))) {
         const at = time + hit.offset;
         if (sound.choke) chokes.get(sound.choke)?.stop(at);
         const h = sound.play(ctx, outs.get(t.id)!, at, hit.velocity, hit.pitch);

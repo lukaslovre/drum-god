@@ -27,7 +27,10 @@ export type Role =
   | "trapkick"
   | "trapsnare"
   | "trapclap"
-  | "traphat";
+  | "traphat"
+  // Boom bap: pitched bassline that follows the kick, and a shaker that keeps time.
+  | "bass"
+  | "shaker";
 
 /** How many quick hits one step can play (a "roll"): 1 = normal, 2 = 32nds, 3 = triplets, 4 = 64ths. */
 export const ROLL_CHOICES = [1, 2, 3, 4] as const;
@@ -72,13 +75,15 @@ export const ROLE_WEIGHTS: Record<Role, number[]> = {
   trapsnare: [0, 0, 0, 0, 0, 0, 0, 0, 0.98, 0, 0, 0, 0, 0, 0.05, 0.12],
   trapclap: [0, 0, 0, 0, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0, 0, 0.05],
   traphat: [0.95, 0.4, 0.95, 0.4, 0.95, 0.4, 0.95, 0.5, 0.95, 0.4, 0.95, 0.4, 0.95, 0.5, 0.95, 0.6],
+  bass: [0.95, 0.02, 0.2, 0.05, 0.02, 0.05, 0.3, 0.25, 0.3, 0.05, 0.45, 0.1, 0.02, 0.1, 0.25, 0.1],
+  shaker: [0.5, 0.4, 0.85, 0.4, 0.5, 0.4, 0.85, 0.4, 0.5, 0.4, 0.85, 0.4, 0.5, 0.4, 0.85, 0.45],
 };
 
 /** Chance that a hit gets a roll when generated, per role. */
 const ROLL_CHANCE: Partial<Record<Role, number>> = { traphat: 0.18, hat: 0.05, trapsnare: 0.0, perc: 0.08 };
 
 export function pitchedRole(role: Role): boolean {
-  return role === "bass808";
+  return role === "bass808" || role === "bass";
 }
 
 export function emptySteps(): number[] {
@@ -188,7 +193,7 @@ export function randomizeTrack(p: Pattern, index: number, rng: Rng, density = 0.
 export function randomizePattern(p: Pattern, rng: Rng): Pattern {
   // Not every instrument plays in every groove: leaving some out keeps it musical.
   const density = 0.25 + rng() * 0.6;
-  const always: Role[] = ["kick", "snare", "hat", "bass808", "trapsnare", "traphat"];
+  const always: Role[] = ["kick", "snare", "hat", "bass808", "bass", "trapsnare", "traphat"];
   return {
     ...p,
     tracks: p.tracks.map((t) => {

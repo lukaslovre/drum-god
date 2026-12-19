@@ -30,9 +30,9 @@ describe("saved state", () => {
       pattern: {
         tracks: [
           {
-            id: "kick",
-            sound: "kick",
-            role: "kick",
+            id: "trap.kick.a",
+            sound: "trap.kick.a",
+            role: "trapkick",
             steps: Array(16).fill(0).fill(1, 0, 1),
             muted: false,
             volume: 0.9,
@@ -41,7 +41,7 @@ describe("saved state", () => {
       },
     };
     const s = parseSavedState(JSON.stringify(old))!;
-    expect(s.pattern.kit).toBe("classic");
+    expect(s.pattern.kit).toBe("trap");
     expect(s.volume).toBe(0.9);
     expect(s.pattern.tracks[0]!.rolls).toHaveLength(16);
     expect(s.pattern.tracks[0]!.steps[0]).toBe(1);

@@ -1,10 +1,10 @@
-import { CLASSIC_SOUNDS } from "./classic";
+import { BOOMBAP_VARIANTS } from "./boombap";
 import { TRAP_VARIANTS } from "./trap";
 import type { SoundDef } from "./types";
 
 /** Every sound that exists (all kits, all lab variants), by id. Tests check all of them. */
 export const ALL_SOUNDS: SoundDef[] = [
-  ...CLASSIC_SOUNDS,
+  ...Object.values(BOOMBAP_VARIANTS).flatMap((vs) => vs.map((v) => v.sound)),
   ...Object.values(TRAP_VARIANTS).flatMap((vs) => vs.map((v) => v.sound)),
 ];
 

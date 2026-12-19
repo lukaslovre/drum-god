@@ -109,9 +109,60 @@ describe("row dice", () => {
       expect(row(out, "snare")).toEqual(row(base, "snare"));
     }
   });
+});
 
-  it("classic kit keeps the simple generator and its backbeat", () => {
-    const b = generateBeat(createKitPattern("classic"), createRng(5));
-    expect(b.tracks).toHaveLength(8);
+describe("boom bap generator", () => {
+  const bb = Array.from({ length: 300 }, (_, seed) =>
+    generateBeat(createKitPattern("boombap"), createRng(seed)),
+  );
+
+  it("backbeat on 2 and 4, kick on the 1 and never on the snare", () => {
+    for (const b of bb) {
+      const snare = row(b, "snare");
+      expect(snare.steps[4]).toBe(1);
+      expect(snare.steps[12]).toBe(1);
+      expect(row(b, "kick").steps[0]).toBeGreaterThan(0);
+      expect(row(b, "kick").steps[4]).toBe(0);
+      expect(row(b, "kick").steps[12]).toBe(0);
+    }
+  });
+
+  it("other snare hits are quiet ghosts, at most four", () => {
+    for (const b of bb) {
+      const ghosts = on(row(b, "snare")).filter((s) => s !== 4 && s !== 12);
+      expect(ghosts.length).toBeLessThanOrEqual(4);
+      for (const s of ghosts) expect(row(b, "snare").steps[s]).toBeLessThanOrEqual(0.35);
+    }
+    expect(bb.some((b) => on(row(b, "snare")).length > 2)).toBe(true);
+  });
+
+  it("no trap rolls: at most one double per bar", () => {
+    for (const b of bb) {
+      const rolls = row(b, "hat").rolls.filter((r) => r > 1);
+      expect(rolls.length).toBeLessThanOrEqual(1);
+      for (const r of rolls) expect(r).toBe(2);
+    }
+  });
+
+  it("bass follows the kick and stays in the scale", () => {
+    for (const b of bb) {
+      const kick = new Set(on(row(b, "kick")));
+      const bass = row(b, "bass");
+      expect(on(bass).filter((s) => !kick.has(s)).length).toBeLessThanOrEqual(1);
+      expect(bass.notes[0]).toBe(0);
+      for (const n of bass.notes) expect(SCALE).toContain(n);
+    }
+  });
+
+  it("hats are accented: not every hit at the same loudness", () => {
+    const flat = bb.filter((b) => new Set(row(b, "hat").steps.filter((v) => v > 0)).size === 1).length;
+    expect(flat).toBeLessThan(bb.length * 0.1);
+  });
+
+  it("varied, and the shaker plays in some beats", () => {
+    expect(new Set(bb.map((b) => str(row(b, "kick")))).size).toBeGreaterThan(30);
+    const shaker = bb.filter((b) => on(row(b, "shaker")).length > 0).length;
+    expect(shaker).toBeGreaterThan(bb.length * 0.2);
+    expect(shaker).toBeLessThan(bb.length * 0.8);
   });
 });
